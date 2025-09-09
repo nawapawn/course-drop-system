@@ -1,0 +1,252 @@
+/* src/index.css */
+
+/* --- Tailwind directives (ถ้าใช้ Tailwind) --- */
+
+/* --- Custom font --- */
+@import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap');
+@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  font-family: 'Prompt', sans-serif;
+  background-color: #f9fafb; /* สีพื้นหลังอ่อน ๆ */
+  color: #111827; /* สีตัวอักษรหลัก */
+  line-height: 1.6;
+}
+
+/* --- Typography --- */
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 600;
+  color: #16a34a; /* สีเขียว */
+}
+
+p {
+  color: #4b5563; /* สีเทาอ่อน */
+}
+
+/* --- Buttons --- */
+button {
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+}
+
+button:hover {
+  transform: translateY(-2px);
+}
+
+/* --- Form inputs --- */
+input, select, textarea {
+  padding: 0.75rem 1rem;
+  border: 2px solid #d1d5db; /* สีขอบเทาอ่อน */
+  border-radius: 0.5rem;
+  outline: none;
+  width: 100%;
+  transition: all 0.2s ease-in-out;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: #16a34a; /* เขียวเมื่อ focus */
+  box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.1);
+}
+
+/* --- Cards --- */
+.card {
+  background-color: #ffffff;
+  border-radius: 1rem;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+  padding: 1.5rem;
+  transition: all 0.2s ease-in-out;
+}
+
+.card:hover {
+  box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+}
+
+/* --- Table --- */
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: 0.75rem;
+  border: 1px solid #e5e7eb;
+  text-align: left;
+}
+
+th {
+  background-color: #dcfce7; /* เขียวอ่อน header */
+  color: #16a34a;
+}
+
+tr:nth-child(even) {
+  background-color: #f3f4f6;
+}
+
+/* --- Labels / Badges --- */
+.badge {
+  display: inline-block;
+  padding: 0.25rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+/* GPA Card */
+.gpa-card {
+  background-color: #ecfdf5;
+  border: 1px solid #d1fae5;
+  border-radius: 1rem;
+  padding: 1rem;
+  text-align: center;
+}
+
+.gpa-card h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+/* --- Links / Navbar --- */
+nav a {
+  margin-right: 1rem;
+  color: #16a34a;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+nav a:hover {
+  text-decoration: underline;
+}
+
+/* --- Footer --- */
+footer {
+  text-align: center;
+  padding: 1rem;
+  background-color: #f3f4f6;
+  color: #4b5563;
+  font-size: 0.875rem;
+}
+
+/* --- Utility Classes --- */
+.text-primary {
+  color: #16a34a;
+}
+
+.text-muted {
+  color: #6b7280;
+}
+
+.bg-light-green {
+  background-color: #dcfce7;
+}
+
+.bg-red-light {
+  background-color: #fee2e2;
+}
+
+.text-red {
+  color: #b91c1c;
+}
+
+/* --- Center wrapper --- */
+.center-wrapper {
+  display: flex;
+  flex-direction: column;
+  justify-content: center; /* แนวตั้ง */
+  align-items: center;     /* แนวนอน */
+  min-height: 100vh;       /* เต็มหน้าจอ */
+  padding: 2rem;
+  box-sizing: border-box;
+  background-color: #f9fafb; /* สีพื้นหลังอ่อน ๆ */
+}
+
+/* ถ้าใช้กับ main container */
+main {
+  width: 100%;
+  max-width: 1200px; /* ไม่ให้ยืดเกินไป */
+}
+
+/* --- Course Form Grid --- */
+.course-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem; /* ระยะห่างระหว่าง field */
+  background-color: #ffffff;
+  padding: 2rem;
+  border-radius: 1rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+.course-form .form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.course-form label {
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+  color: #16a34a;
+}
+
+.course-form input,
+.course-form select {
+  padding: 0.75rem 1rem;
+  border: 2px solid #d1d5db;
+  border-radius: 0.5rem;
+  outline: none;
+  transition: all 0.2s ease-in-out;
+}
+
+.course-form input:focus,
+.course-form select:focus {
+  border-color: #16a34a;
+  box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.1);
+}
+
+/* Placeholder / example */
+.course-form .example {
+  font-size: 0.875rem;
+  color: #6b7280;
+  margin-top: 0.25rem;
+}
+
+/* Submit button */
+.course-form button[type="submit"] {
+  grid-column: 1 / -1; /* ครอบทั้งแถว */
+  padding: 0.75rem 1.5rem;
+  background-color: #16a34a;
+  color: white;
+  font-weight: 600;
+  border-radius: 0.5rem;
+  border: none;
+  transition: all 0.2s ease-in-out;
+}
+
+.course-form button[type="submit"]:hover {
+  background-color: #15803d;
+  transform: translateY(-2px);
+}
+
+/* src/index.css หรือไฟล์ CSS รวมสไตล์ */
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 317.6px;
+  height: 44px;
+  padding: 0 12px; /* ใส่ padding ซ้ายขวา */
+  border-radius: 0.5rem; /* ขอบมน */
+  border: 1px solid #d1d5db;
+  outline: none;
+  font-size: 1rem;
+  transition: all 0.2s ease-in-out;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: #16a34a; /* สีเขียวตอน focus */
+  box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.1);
+}
