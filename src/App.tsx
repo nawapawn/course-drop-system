@@ -192,11 +192,11 @@ export default function App() {
   });
 
   return (
-    <div className="min-h-screen flex flex-col antialiased selection:bg-mju-green selection:text-white">
+    <div className="min-h-screen flex flex-col antialiased selection:bg-mju-green selection:text-white pb-[72px] lg:pb-0">
       {/* ==================== GLASSMORPHISM HEADER / NAVBAR ==================== */}
-      <header className="sticky top-0 z-40 bg-white/80 backdrop-blur-xl border-b border-slate-200/70">
-        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-[74px] gap-4">
+      <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-xl border-b border-slate-200/70">
+        <div className="max-w-[1240px] mx-auto px-3.5 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-[64px] sm:h-[74px] gap-3">
             {/* Brand Logo & Titles */}
             <div className="flex items-center gap-3 min-w-0">
               <div className="flex-shrink-0 w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-mju-light to-white p-1 ring-1 ring-mju-green/20 shadow-sm flex items-center justify-center overflow-hidden">
@@ -397,9 +397,9 @@ export default function App() {
       </header>
 
       {/* ==================== MAIN CONTAINER ==================== */}
-      <main className="flex-1 w-full max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+      <main className="flex-1 w-full max-w-[1240px] mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-4 sm:space-y-6">
         {/* ==================== CINEMATIC PHOTO HERO BANNER ==================== */}
-        <section className="relative rounded-[28px] overflow-hidden shadow-hero bg-mju-deep border border-white/15 min-h-[225px] sm:min-h-[250px] flex items-center">
+        <section className="relative rounded-[22px] sm:rounded-[28px] overflow-hidden shadow-hero bg-mju-deep border border-white/15 min-h-[195px] sm:min-h-[250px] flex items-center">
           {/* Full-Bleed Photorealistic Maejo Campus Photo */}
           <img
             src="/maejo-campus.jpg"
@@ -407,47 +407,48 @@ export default function App() {
             className="absolute inset-0 w-full h-full object-cover object-center scale-[1.01]"
           />
 
-          {/* Smooth Cinematic Emerald Gradient Scrim (lets the campus building shine on the right) */}
+          {/* Smooth Cinematic Emerald Gradient Scrim */}
           <div
             className="absolute inset-0 pointer-events-none"
             style={{
               background:
-                "linear-gradient(100deg, rgba(2, 44, 24, 0.96) 0%, rgba(0, 68, 36, 0.88) 42%, rgba(0, 75, 39, 0.45) 68%, rgba(2, 44, 24, 0.12) 100%)",
+                "linear-gradient(100deg, rgba(2, 44, 24, 0.96) 0%, rgba(0, 68, 36, 0.88) 45%, rgba(0, 75, 39, 0.5) 72%, rgba(2, 44, 24, 0.18) 100%)",
             }}
           />
+          <div className="absolute inset-0 bg-mju-deep/35 sm:hidden pointer-events-none" />
 
           {/* Subtle Bottom Gold Hairline Accent */}
           <div className="absolute bottom-0 inset-x-0 h-[3px] bg-gradient-to-r from-mju-gold via-amber-300 to-transparent opacity-90" />
 
           {/* Hero Content */}
-          <div className="relative z-10 px-6 sm:px-10 py-8 sm:py-10 max-w-2xl">
+          <div className="relative z-10 px-5 sm:px-10 py-6 sm:py-10 w-full max-w-2xl">
             {/* Live Glass Status Pill */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/12 backdrop-blur-md border border-white/20 mb-4">
-              <span className="relative flex h-2 w-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/12 backdrop-blur-md border border-white/20 mb-3 sm:mb-4 max-w-full">
+              <span className="relative flex h-2 w-2 flex-shrink-0">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
               </span>
-              <span className="text-[11px] sm:text-xs font-medium text-emerald-50 tracking-wide">
-                MAEJO UNIVERSITY • เปิดระบบจำลองและจัดการถอนรายวิชา (W)
+              <span className="text-[10.5px] sm:text-xs font-medium text-emerald-50 tracking-wide truncate">
+                MAEJO UNIVERSITY • ระบบจัดการถอนรายวิชา (W)
               </span>
             </div>
 
-            <h2 className="text-2xl sm:text-4xl font-bold text-white tracking-tight leading-[1.2] drop-shadow-sm">
+            <h2 className="text-[22px] sm:text-4xl font-bold text-white tracking-tight leading-[1.2] drop-shadow-sm">
               ระบบจัดการถอนรายวิชา
             </h2>
-            <p className="mt-2.5 text-sm sm:text-[15px] text-emerald-50/90 font-light leading-relaxed max-w-lg">
+            <p className="mt-2 text-xs sm:text-[15px] text-emerald-50/90 font-light leading-relaxed max-w-lg">
               วางแผนการลงทะเบียน ตรวจสอบผลกระทบต่อเกรดเฉลี่ยสะสม (GPA)
               และจัดการรายวิชาที่ต้องการถอนได้อย่างแม่นยำและเป็นระบบ
             </p>
 
             {/* Quick Action Pills */}
-            <div className="mt-6 flex flex-wrap items-center gap-2.5">
+            <div className="mt-4 sm:mt-6 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5">
               <button
                 onClick={handleLoadSamples}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-mju-gold hover:bg-amber-400 text-mju-deep font-semibold text-xs sm:text-[13px] shadow-md transition-all active:scale-95 cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2.5 rounded-xl bg-mju-gold hover:bg-amber-400 text-mju-deep font-semibold text-xs sm:text-[13px] shadow-md transition-all active:scale-95 cursor-pointer"
               >
                 <svg
-                  className="w-4 h-4"
+                  className="w-4 h-4 flex-shrink-0"
                   fill="none"
                   stroke="currentColor"
                   strokeWidth={2.2}
@@ -459,14 +460,14 @@ export default function App() {
                     d="M13 10V3L4 14h7v7l9-11h-7z"
                   />
                 </svg>
-                ทดลองโหลดรายวิชาตัวอย่าง
+                <span className="truncate">โหลดวิชาตัวอย่าง</span>
               </button>
               <button
                 onClick={() => setGuideOpen(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/12 hover:bg-white/22 text-white border border-white/20 backdrop-blur-md font-medium text-xs sm:text-[13px] transition-all cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-xl bg-white/12 hover:bg-white/22 text-white border border-white/20 backdrop-blur-md font-medium text-xs sm:text-[13px] transition-all cursor-pointer"
               >
                 <svg
-                  className="w-4 h-4 text-mju-gold"
+                  className="w-4 h-4 text-mju-gold flex-shrink-0"
                   fill="none"
                   stroke="currentColor"
                   strokeWidth={2}
@@ -478,9 +479,43 @@ export default function App() {
                     d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
                   />
                 </svg>
-                วิธีใช้งาน &amp; เกณฑ์เกรด
+                <span className="truncate">คู่มือ &amp; เกณฑ์เกรด</span>
               </button>
             </div>
+          </div>
+        </section>
+
+        {/* ==================== MOBILE QUICK GPA SUMMARY STRIP ==================== */}
+        <section className="lg:hidden grid grid-cols-3 gap-2.5">
+          <div className="bg-white rounded-2xl shadow-bento border border-slate-200/70 p-3 flex flex-col items-center justify-center text-center">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+              GPA เฉลี่ย
+            </span>
+            <span className="text-xl font-extrabold text-mju-dark tabular-nums mt-0.5">
+              {currentGpa.toFixed(2)}
+            </span>
+          </div>
+          <div className="bg-white rounded-2xl shadow-bento border border-slate-200/70 p-3 flex flex-col items-center justify-center text-center">
+            <span className="text-[10px] font-semibold text-slate-400">
+              ลงทะเบียน
+            </span>
+            <span className="text-xl font-extrabold text-slate-900 tabular-nums mt-0.5">
+              {courses.length}{" "}
+              <span className="text-[11px] font-semibold text-slate-500">
+                วิชา
+              </span>
+            </span>
+          </div>
+          <div className="bg-white rounded-2xl shadow-bento border border-slate-200/70 p-3 flex flex-col items-center justify-center text-center">
+            <span className="text-[10px] font-semibold text-slate-400">
+              หน่วยกิต
+            </span>
+            <span className="text-xl font-extrabold text-slate-900 tabular-nums mt-0.5">
+              {totalCredits}
+              <span className="text-[11px] font-semibold text-slate-400">
+                /22
+              </span>
+            </span>
           </div>
         </section>
 
@@ -1279,15 +1314,15 @@ export default function App() {
         </div>
       </footer>
 
-      {/* ==================== CONFIRM DROP MODAL ==================== */}
+      {/* ==================== CONFIRM DROP MODAL (Bottom-sheet on mobile) ==================== */}
       {pendingDrop && (
         <div
           onClick={() => setPendingDrop(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-slate-900/45 backdrop-blur-sm"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-[26px] shadow-2xl border border-slate-100 max-w-md w-full p-6 animate-fade-in"
+            className="bg-white rounded-t-[28px] sm:rounded-[26px] shadow-2xl border border-slate-100 max-w-md w-full p-5 sm:p-6 animate-fade-in"
           >
             <div className="flex items-center gap-3.5 mb-4">
               <div className="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center flex-shrink-0 ring-1 ring-rose-100">
@@ -1366,15 +1401,15 @@ export default function App() {
         </div>
       )}
 
-      {/* ==================== USER GUIDE MODAL ==================== */}
+      {/* ==================== USER GUIDE MODAL (Bottom-sheet on mobile) ==================== */}
       {guideOpen && (
         <div
           onClick={() => setGuideOpen(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-slate-900/45 backdrop-blur-sm"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-[26px] shadow-2xl border border-slate-100 max-w-lg w-full overflow-hidden animate-fade-in"
+            className="bg-white rounded-t-[28px] sm:rounded-[26px] shadow-2xl border border-slate-100 max-w-lg w-full overflow-hidden animate-fade-in"
           >
             <div className="bg-gradient-to-r from-mju-deep via-mju-dark to-mju-green px-6 py-4 flex items-center justify-between text-white">
               <h4 className="text-base font-bold">คู่มือการใช้งานระบบ</h4>
@@ -1481,8 +1516,76 @@ export default function App() {
         </div>
       )}
 
+      {/* ==================== MOBILE BOTTOM NAVIGATION BAR ==================== */}
+      <nav
+        aria-label="เมนูมือถือ"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/92 backdrop-blur-xl border-t border-slate-200/80 shadow-[0_-4px_20px_rgba(2,44,24,0.06)]"
+      >
+        <div className="grid grid-cols-4 h-[64px] px-1">
+          <button
+            onClick={() => switchTab("home")}
+            className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
+              activeTab === "home" ? "text-mju-green font-semibold" : "text-slate-500"
+            }`}
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+            </svg>
+            <span>หน้าหลัก</span>
+          </button>
+
+          <button
+            onClick={() => switchTab("enrolled")}
+            className={`relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
+              activeTab === "enrolled" ? "text-mju-green font-semibold" : "text-slate-500"
+            }`}
+          >
+            <div className="relative">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+              </svg>
+              {courses.length > 0 && (
+                <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-mju-green text-white text-[9px] font-bold flex items-center justify-center">
+                  {courses.length}
+                </span>
+              )}
+            </div>
+            <span>ลงทะเบียน</span>
+          </button>
+
+          <button
+            onClick={() => switchTab("dropped")}
+            className={`relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
+              activeTab === "dropped" ? "text-mju-goldDark font-semibold" : "text-slate-500"
+            }`}
+          >
+            <div className="relative">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+              </svg>
+              {droppedCourses.length > 0 && (
+                <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-white text-[9px] font-bold flex items-center justify-center">
+                  {droppedCourses.length}
+                </span>
+              )}
+            </div>
+            <span>ถอนแล้ว</span>
+          </button>
+
+          <button
+            onClick={() => setGuideOpen(true)}
+            className="flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-slate-500 hover:text-mju-green transition-colors cursor-pointer"
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>คู่มือ</span>
+          </button>
+        </div>
+      </nav>
+
       {/* ==================== TOAST NOTIFICATION ==================== */}
-      <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none">
+      <div className="fixed bottom-20 lg:bottom-5 left-4 right-4 sm:left-auto sm:right-5 z-50 flex flex-col gap-2 pointer-events-none">
         {toasts.map((t) => (
           <div
             key={t.id}
