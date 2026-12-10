@@ -4,11 +4,30 @@ import {
   GRADE_POINTS,
   type Course,
 } from "./store/CourseStore";
+import CustomSelect, { type SelectOption } from "./components/CustomSelect";
 
 const MJU_LOGO_URL =
   "https://thumb.wikimedia.org/wikipedia/th/thumb/b/b7/MJU_LOGO.svg/960px-MJU_LOGO.svg.png?utm_source=th.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail";
 
 const RING_CIRCUMFERENCE = 2 * Math.PI * 66;
+
+const GRADE_OPTIONS: SelectOption[] = [
+  { value: "A", label: "4.00 — ดีเยี่ยม", sublabel: "4.00", badgeClass: "bg-emerald-50 text-mju-dark border-emerald-200" },
+  { value: "B+", label: "3.50 — ดีมาก", sublabel: "3.50", badgeClass: "bg-emerald-50 text-mju-dark border-emerald-200" },
+  { value: "B", label: "3.00 — ดี", sublabel: "3.00", badgeClass: "bg-teal-50 text-teal-800 border-teal-200" },
+  { value: "C+", label: "2.50 — ค่อนข้างดี", sublabel: "2.50", badgeClass: "bg-teal-50 text-teal-800 border-teal-200" },
+  { value: "C", label: "2.00 — ปานกลาง", sublabel: "2.00", badgeClass: "bg-amber-50 text-amber-800 border-amber-200" },
+  { value: "D+", label: "1.50 — อ่อน", sublabel: "1.50", badgeClass: "bg-amber-50 text-amber-800 border-amber-200" },
+  { value: "D", label: "1.00 — อ่อนมาก", sublabel: "1.00", badgeClass: "bg-rose-50 text-rose-700 border-rose-200" },
+  { value: "F", label: "0.00 — ตก", sublabel: "0.00", badgeClass: "bg-rose-50 text-rose-700 border-rose-200" },
+];
+
+const DROP_REASON_OPTIONS: SelectOption[] = [
+  { value: "ภาระงาน/ตารางเรียนแน่นเกินไป", label: "ภาระงาน/ตารางเรียนแน่นเกินไป" },
+  { value: "ต้องการรักษาเกรดเฉลี่ยสะสม (GPA)", label: "ต้องการรักษาเกรดเฉลี่ยสะสม (GPA)" },
+  { value: "ลงทะเบียนผิดหมู่เรียนหรือผิดรายวิชา", label: "ลงทะเบียนผิดหมู่เรียนหรือผิดรายวิชา" },
+  { value: "เหตุผลส่วนตัวอื่นๆ", label: "เหตุผลส่วนตัวอื่นๆ" },
+];
 
 type ToastItem = {
   id: number;
@@ -677,27 +696,14 @@ export default function App() {
 
                   {/* Grade */}
                   <div>
-                    <label
-                      htmlFor="course-grade"
-                      className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 mb-1.5"
-                    >
+                    <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 mb-1.5">
                       เกรดที่ได้รับ / คาดว่าจะได้
                     </label>
-                    <select
-                      id="course-grade"
+                    <CustomSelect
                       value={grade}
-                      onChange={(e) => setGrade(e.target.value)}
-                      className="mju-select w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white focus:bg-white text-sm font-medium text-slate-800 focus:border-mju-green focus:ring-4 focus:ring-mju-green/10 outline-none transition-all cursor-pointer"
-                    >
-                      <option value="A">A (4.00 — ดีเยี่ยม)</option>
-                      <option value="B+">B+ (3.50 — ดีมาก)</option>
-                      <option value="B">B (3.00 — ดี)</option>
-                      <option value="C+">C+ (2.50 — ค่อนข้างดี)</option>
-                      <option value="C">C (2.00 — ปานกลาง)</option>
-                      <option value="D+">D+ (1.50 — อ่อน)</option>
-                      <option value="D">D (1.00 — อ่อนมาก)</option>
-                      <option value="F">F (0.00 — ตก)</option>
-                    </select>
+                      onChange={setGrade}
+                      options={GRADE_OPTIONS}
+                    />
                   </div>
                 </div>
 
@@ -847,7 +853,7 @@ export default function App() {
                   {filteredCourses.map((c) => (
                     <div
                       key={c.id}
-                      className="animate-fade-in relative overflow-hidden group rounded-2xl border border-slate-200/80 bg-white hover:border-mju-green/40 hover:shadow-md p-4 pl-5 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                      className="animate-fade-in relative group rounded-2xl border border-slate-200/80 bg-white hover:border-mju-green/40 hover:shadow-md p-4 pl-5 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                     >
                       {/* Left Grade Indicator Strip */}
                       <span
@@ -896,25 +902,20 @@ export default function App() {
                           <span className="text-[11px] font-medium text-slate-400">
                             เกรด
                           </span>
-                          <select
+                          <CustomSelect
+                            variant="compact"
+                            align="right"
                             value={c.grade}
-                            onChange={(e) => {
-                              updateCourseGrade(c.id, e.target.value);
+                            onChange={(val) => {
+                              updateCourseGrade(c.id, val);
                               showToast(
-                                `อัปเดตเกรดวิชา ${c.code} เป็น ${e.target.value}`,
+                                `อัปเดตเกรดวิชา ${c.code} เป็น ${val}`,
                                 "success"
                               );
                             }}
-                            className={`mju-select text-xs font-bold px-3 py-1.5 pr-7 rounded-xl border cursor-pointer outline-none transition-all ${getGradeBadgeStyle(
-                              c.grade
-                            )}`}
-                          >
-                            {Object.keys(GRADE_POINTS).map((g) => (
-                              <option key={g} value={g}>
-                                {g}
-                              </option>
-                            ))}
-                          </select>
+                            options={GRADE_OPTIONS}
+                            triggerClassName={getGradeBadgeStyle(c.grade)}
+                          />
                         </div>
 
                         <button
@@ -1335,29 +1336,14 @@ export default function App() {
             </div>
 
             <div className="mb-5">
-              <label
-                htmlFor="drop-reason"
-                className="block text-xs font-semibold text-slate-700 mb-1.5"
-              >
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 เหตุผลการถอนรายวิชา
               </label>
-              <select
-                id="drop-reason"
+              <CustomSelect
                 value={dropReason}
-                onChange={(e) => setDropReason(e.target.value)}
-                className="mju-select w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm text-slate-700 focus:bg-white focus:border-mju-green focus:ring-4 focus:ring-mju-green/10 outline-none"
-              >
-                <option value="ภาระงาน/ตารางเรียนแน่นเกินไป">
-                  ภาระงาน/ตารางเรียนแน่นเกินไป
-                </option>
-                <option value="ต้องการรักษาเกรดเฉลี่ยสะสม (GPA)">
-                  ต้องการรักษาเกรดเฉลี่ยสะสม (GPA)
-                </option>
-                <option value="ลงทะเบียนผิดหมู่เรียนหรือผิดรายวิชา">
-                  ลงทะเบียนผิดหมู่เรียนหรือผิดรายวิชา
-                </option>
-                <option value="เหตุผลส่วนตัวอื่นๆ">เหตุผลส่วนตัวอื่นๆ</option>
-              </select>
+                onChange={setDropReason}
+                options={DROP_REASON_OPTIONS}
+              />
             </div>
 
             <div className="flex items-center justify-end gap-2.5">
