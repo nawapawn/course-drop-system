@@ -8,6 +8,8 @@ import {
 const MJU_LOGO_URL =
   "https://thumb.wikimedia.org/wikipedia/th/thumb/b/b7/MJU_LOGO.svg/960px-MJU_LOGO.svg.png?utm_source=th.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail";
 
+const RING_CIRCUMFERENCE = 2 * Math.PI * 66;
+
 type ToastItem = {
   id: number;
   message: string;
@@ -16,12 +18,19 @@ type ToastItem = {
 
 function getGradeBadgeStyle(grade: string) {
   if (grade === "A" || grade === "B+")
-    return "bg-emerald-100 text-mju-dark border-emerald-200";
+    return "bg-emerald-50 text-mju-dark border-emerald-200";
   if (grade === "B" || grade === "C+")
     return "bg-teal-50 text-teal-800 border-teal-200";
   if (grade === "C" || grade === "D+")
     return "bg-amber-50 text-amber-800 border-amber-200";
-  return "bg-red-50 text-red-700 border-red-200";
+  return "bg-rose-50 text-rose-700 border-rose-200";
+}
+
+function getGradeAccentBar(grade: string) {
+  if (grade === "A" || grade === "B+") return "bg-mju-green";
+  if (grade === "B" || grade === "C+") return "bg-teal-500";
+  if (grade === "C" || grade === "D+") return "bg-amber-400";
+  return "bg-rose-500";
 }
 
 export default function App() {
@@ -41,7 +50,7 @@ export default function App() {
   const [code, setCode] = useState("");
   const [nameTH, setNameTH] = useState("");
   const [nameEN, setNameEN] = useState("");
-  const [credit, setCredit] = useState("");
+  const [credit, setCredit] = useState<number>(3);
   const [teacher, setTeacher] = useState("");
   const [grade, setGrade] = useState("A");
 
@@ -71,8 +80,7 @@ export default function App() {
 
   const handleAddCourse = (e: FormEvent) => {
     e.preventDefault();
-    const parsedCredit = parseInt(credit, 10);
-    if (!code.trim() || !nameTH.trim() || isNaN(parsedCredit) || !teacher.trim()) {
+    if (!code.trim() || !nameTH.trim() || !teacher.trim()) {
       showToast("กรุณากรอกข้อมูลที่มีเครื่องหมาย * ให้ครบถ้วน", "error");
       return;
     }
@@ -81,7 +89,7 @@ export default function App() {
       code: code.trim().toUpperCase(),
       nameTH: nameTH.trim(),
       nameEN: nameEN.trim(),
-      credit: parsedCredit,
+      credit,
       teacher: teacher.trim(),
       grade,
     });
@@ -94,11 +102,23 @@ export default function App() {
       return;
     }
 
-    showToast(`เพิ่มรายวิชา ${code.trim().toUpperCase()} เรียบร้อยแล้ว`, "success");
+    showToast(
+      `เพิ่มรายวิชา ${code.trim().toUpperCase()} เรียบร้อยแล้ว`,
+      "success"
+    );
     setCode("");
     setNameTH("");
     setNameEN("");
-    setCredit("");
+    setCredit(3);
+    setTeacher("");
+    setGrade("A");
+  };
+
+  const handleResetForm = () => {
+    setCode("");
+    setNameTH("");
+    setNameEN("");
+    setCredit(3);
     setTeacher("");
     setGrade("A");
   };
@@ -137,6 +157,9 @@ export default function App() {
 
   const currentGpa = gpa();
   const totalCredits = courses.reduce((sum, c) => sum + c.credit, 0);
+  const gpaProgress = Math.min(Math.max(currentGpa / 4.0, 0), 1);
+  const ringOffset = RING_CIRCUMFERENCE * (1 - gpaProgress);
+  const creditPercent = Math.min((totalCredits / 22) * 100, 100);
 
   const filteredCourses = courses.filter((c) => {
     const q = searchQuery.trim().toLowerCase();
@@ -151,13 +174,13 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col antialiased selection:bg-mju-green selection:text-white">
-      {/* ==================== HEADER / NAVBAR ==================== */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-100">
-        <div className="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-[76px] gap-4">
+      {/* ==================== GLASSMORPHISM HEADER / NAVBAR ==================== */}
+      <header className="sticky top-0 z-40 bg-white/80 backdrop-blur-xl border-b border-slate-200/70">
+        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-[74px] gap-4">
             {/* Brand Logo & Titles */}
-            <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
-              <div className="flex-shrink-0 w-12 h-12 sm:w-[52px] sm:h-[52px] rounded-full flex items-center justify-center overflow-hidden bg-white">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="flex-shrink-0 w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-mju-light to-white p-1 ring-1 ring-mju-green/20 shadow-sm flex items-center justify-center overflow-hidden">
                 <img
                   src={MJU_LOGO_URL}
                   alt="ตราสัญลักษณ์มหาวิทยาลัยแม่โจ้"
@@ -165,46 +188,38 @@ export default function App() {
                 />
               </div>
 
-              <div className="flex items-center gap-3.5 sm:gap-5 min-w-0">
-                <div className="leading-tight">
-                  <h1 className="text-base sm:text-[18px] font-bold text-mju-dark tracking-tight truncate">
+              <div className="leading-tight min-w-0">
+                <div className="flex items-center gap-2">
+                  <h1 className="text-[15px] sm:text-[17px] font-bold text-slate-900 tracking-tight truncate">
                     มหาวิทยาลัยแม่โจ้
                   </h1>
-                  <p className="text-[10px] sm:text-[11px] font-medium text-slate-500 tracking-wider uppercase truncate mt-0.5">
-                    MAEJO UNIVERSITY
-                  </p>
+                  <span className="hidden xl:inline-flex items-center px-2 py-0.5 rounded-md bg-mju-light text-mju-green text-[10px] font-bold tracking-wider uppercase">
+                    MJU
+                  </span>
                 </div>
-
-                {/* Vertical Gold Divider */}
-                <div className="hidden md:block h-9 w-[1.5px] bg-mju-gold/75 rounded-full" />
-
-                {/* System Name */}
-                <div className="hidden md:block leading-tight">
-                  <p className="text-[17px] font-bold text-mju-dark">
-                    ระบบจัดการถอนรายวิชา
-                  </p>
-                  <p className="text-xs font-medium text-slate-500 mt-0.5">
-                    Course Drop System
-                  </p>
-                </div>
+                <p className="text-[11px] font-medium text-slate-500 truncate">
+                  ระบบจัดการถอนรายวิชา • Course Drop
+                </p>
               </div>
             </div>
 
-            {/* Desktop Navigation */}
+            {/* Segmented Pill Desktop Navigation */}
             <nav
-              className="hidden lg:flex items-center gap-2"
+              className="hidden lg:flex items-center bg-slate-100/85 p-1.5 rounded-2xl border border-slate-200/60 gap-1"
               aria-label="เมนูหลัก"
             >
               <button
                 onClick={() => switchTab("home")}
-                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all cursor-pointer ${
+                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[13px] transition-all cursor-pointer ${
                   activeTab === "home"
-                    ? "mju-nav-active text-white shadow-sm"
-                    : "text-slate-800 hover:bg-mju-light hover:text-mju-green"
+                    ? "bg-white text-mju-dark shadow-sm font-semibold"
+                    : "text-slate-600 hover:text-slate-900 font-medium"
                 }`}
               >
                 <svg
-                  className="w-4 h-4"
+                  className={`w-4 h-4 ${
+                    activeTab === "home" ? "text-mju-green" : ""
+                  }`}
                   fill="none"
                   stroke="currentColor"
                   strokeWidth={2}
@@ -221,17 +236,19 @@ export default function App() {
 
               <button
                 onClick={() => switchTab("enrolled")}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium transition-all cursor-pointer ${
+                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[13px] transition-all cursor-pointer ${
                   activeTab === "enrolled"
-                    ? "mju-nav-active text-white shadow-sm"
-                    : "text-slate-800 hover:bg-mju-light hover:text-mju-green"
+                    ? "bg-white text-mju-dark shadow-sm font-semibold"
+                    : "text-slate-600 hover:text-slate-900 font-medium"
                 }`}
               >
                 <svg
-                  className="w-4 h-4"
+                  className={`w-4 h-4 ${
+                    activeTab === "enrolled" ? "text-mju-green" : ""
+                  }`}
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth={1.9}
+                  strokeWidth={2}
                   viewBox="0 0 24 24"
                 >
                   <path
@@ -242,7 +259,7 @@ export default function App() {
                 </svg>
                 รายวิชาที่ลงทะเบียน
                 {courses.length > 0 && (
-                  <span className="ml-0.5 px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-mju-light text-mju-green">
+                  <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-mju-green text-white">
                     {courses.length}
                   </span>
                 )}
@@ -250,17 +267,19 @@ export default function App() {
 
               <button
                 onClick={() => switchTab("dropped")}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium transition-all cursor-pointer ${
+                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[13px] transition-all cursor-pointer ${
                   activeTab === "dropped"
-                    ? "mju-nav-active text-white shadow-sm"
-                    : "text-slate-800 hover:bg-mju-goldLight hover:text-mju-goldDark"
+                    ? "bg-white text-mju-dark shadow-sm font-semibold"
+                    : "text-slate-600 hover:text-slate-900 font-medium"
                 }`}
               >
                 <svg
-                  className="w-4 h-4"
+                  className={`w-4 h-4 ${
+                    activeTab === "dropped" ? "text-mju-goldDark" : ""
+                  }`}
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth={1.9}
+                  strokeWidth={2}
                   viewBox="0 0 24 24"
                 >
                   <path
@@ -271,37 +290,40 @@ export default function App() {
                 </svg>
                 รายวิชาที่ถอนแล้ว
                 {droppedCourses.length > 0 && (
-                  <span className="ml-0.5 px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-amber-100 text-amber-800">
+                  <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-500 text-white">
                     {droppedCourses.length}
                   </span>
                 )}
               </button>
+            </nav>
 
+            {/* Right Action */}
+            <div className="hidden lg:flex items-center gap-2">
               <button
                 onClick={() => setGuideOpen(true)}
-                className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium text-slate-800 hover:bg-slate-100 transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-[13px] font-medium text-slate-600 hover:text-mju-dark hover:bg-slate-100/90 border border-transparent hover:border-slate-200/80 transition-all cursor-pointer"
               >
                 <svg
-                  className="w-4 h-4 text-slate-700"
+                  className="w-4 h-4 text-mju-green"
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth={1.9}
+                  strokeWidth={2}
                   viewBox="0 0 24 24"
                 >
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
+                    d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                   />
                 </svg>
                 คู่มือการใช้งาน
               </button>
-            </nav>
+            </div>
 
             {/* Mobile Menu Button */}
             <button
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className="lg:hidden p-2.5 rounded-xl text-slate-600 hover:bg-slate-100 focus:outline-none"
+              className="lg:hidden p-2.5 rounded-xl text-slate-600 hover:bg-slate-100 focus:outline-none transition-colors"
               aria-label="เปิดเมนู"
             >
               <svg
@@ -323,10 +345,10 @@ export default function App() {
 
         {/* Mobile Dropdown Navigation */}
         {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-slate-100 bg-white px-4 pt-2 pb-4 space-y-1.5 shadow-lg">
+          <div className="lg:hidden border-t border-slate-100 bg-white/95 backdrop-blur-xl px-4 pt-2 pb-4 space-y-1.5 shadow-xl">
             <button
               onClick={() => switchTab("home")}
-              className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium bg-mju-light text-mju-green"
+              className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold bg-mju-light text-mju-green"
             >
               หน้าหลัก
             </button>
@@ -356,341 +378,341 @@ export default function App() {
       </header>
 
       {/* ==================== MAIN CONTAINER ==================== */}
-      <main className="flex-1 w-full max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-6 space-y-5">
-        {/* ==================== HERO BANNER ==================== */}
-        <section className="relative rounded-[20px] overflow-hidden shadow-card bg-mju-dark min-h-[192px] sm:min-h-[212px] flex items-center">
-          {/* Right Side Photorealistic Maejo University Campus Photo */}
-          <div className="absolute inset-0 flex justify-end overflow-hidden pointer-events-none">
-            <img
-              src="/maejo-campus.jpg"
-              alt="มหาวิทยาลัยแม่โจ้ เชียงใหม่"
-              className="w-full md:w-[68%] h-full object-cover object-center"
-            />
-          </div>
+      <main className="flex-1 w-full max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+        {/* ==================== CINEMATIC PHOTO HERO BANNER ==================== */}
+        <section className="relative rounded-[28px] overflow-hidden shadow-hero bg-mju-deep border border-white/15 min-h-[225px] sm:min-h-[250px] flex items-center">
+          {/* Full-Bleed Photorealistic Maejo Campus Photo */}
+          <img
+            src="/maejo-campus.jpg"
+            alt="มหาวิทยาลัยแม่โจ้ เชียงใหม่"
+            className="absolute inset-0 w-full h-full object-cover object-center scale-[1.01]"
+          />
 
-          {/* Left Curved Deep Green Overlay + Golden Ribbon Wave */}
-          <div className="absolute inset-0 pointer-events-none">
-            <svg
-              viewBox="0 0 1200 240"
-              preserveAspectRatio="none"
-              className="w-full h-full"
-            >
-              <defs>
-                <linearGradient id="heroGreen" x1="0" y1="0" x2="1" y2="0.3">
-                  <stop offset="0%" stopColor="#003B1E" />
-                  <stop offset="60%" stopColor="#005B2E" />
-                  <stop offset="100%" stopColor="#00723A" />
-                </linearGradient>
-                <linearGradient id="goldSwoosh" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stopColor="#DCA61C" />
-                  <stop offset="48%" stopColor="#F2C849" />
-                  <stop offset="100%" stopColor="#E5B22C" />
-                </linearGradient>
-                <radialGradient id="titleGlow" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.5" />
-                  <stop offset="45%" stopColor="#A7F3D0" stopOpacity="0.16" />
-                  <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
-                </radialGradient>
-              </defs>
-              {/* Main Dark Green S-Curve Shape */}
-              <path
-                d="M0,0 L615,0 C545,88 505,175 370,240 L0,240 Z"
-                fill="url(#heroGreen)"
-              />
-              {/* Mobile Readability Tint */}
-              <rect
-                className="md:hidden"
-                x="0"
-                y="0"
-                width="1200"
-                height="240"
-                fill="rgba(0, 59, 30, 0.72)"
-              />
-              <circle cx="458" cy="76" r="24" fill="url(#titleGlow)" />
-              {/* Bottom Golden Ribbon Wave */}
-              <path
-                d="M275,240 C435,204 575,206 725,235 C875,262 1040,218 1200,192 L1200,240 Z"
-                fill="url(#goldSwoosh)"
-              />
-              <path
-                d="M920,240 C1030,236 1120,226 1200,218 L1200,240 Z"
-                fill="#FFFDF5"
-                opacity="0.7"
-              />
-            </svg>
-          </div>
+          {/* Smooth Cinematic Emerald Gradient Scrim (lets the campus building shine on the right) */}
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                "linear-gradient(100deg, rgba(2, 44, 24, 0.96) 0%, rgba(0, 68, 36, 0.88) 42%, rgba(0, 75, 39, 0.45) 68%, rgba(2, 44, 24, 0.12) 100%)",
+            }}
+          />
 
-          {/* Hero Text Content */}
-          <div className="relative z-10 px-6 sm:px-10 py-7 max-w-xl">
-            <div className="flex items-center gap-3.5 mb-1.5">
-              <span className="text-xs sm:text-[13px] font-semibold tracking-[0.22em] text-amber-100/95 uppercase">
-                MAEJO UNIVERSITY
+          {/* Subtle Bottom Gold Hairline Accent */}
+          <div className="absolute bottom-0 inset-x-0 h-[3px] bg-gradient-to-r from-mju-gold via-amber-300 to-transparent opacity-90" />
+
+          {/* Hero Content */}
+          <div className="relative z-10 px-6 sm:px-10 py-8 sm:py-10 max-w-2xl">
+            {/* Live Glass Status Pill */}
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/12 backdrop-blur-md border border-white/20 mb-4">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
               </span>
-              <span className="h-[3px] w-14 bg-mju-gold rounded-full" />
+              <span className="text-[11px] sm:text-xs font-medium text-emerald-50 tracking-wide">
+                MAEJO UNIVERSITY • เปิดระบบจำลองและจัดการถอนรายวิชา (W)
+              </span>
             </div>
-            <h2 className="text-2xl sm:text-[38px] font-bold text-white tracking-tight leading-tight drop-shadow-sm">
+
+            <h2 className="text-2xl sm:text-4xl font-bold text-white tracking-tight leading-[1.2] drop-shadow-sm">
               ระบบจัดการถอนรายวิชา
             </h2>
-            <p className="mt-2.5 text-sm sm:text-[15px] text-emerald-50/90 font-normal leading-relaxed">
-              จัดการรายวิชาที่ลงทะเบียนเรียน ตรวจสอบผลการเรียน
-              <br className="hidden sm:inline" /> และคำนวณ GPA อย่างเป็นระบบ
+            <p className="mt-2.5 text-sm sm:text-[15px] text-emerald-50/90 font-light leading-relaxed max-w-lg">
+              วางแผนการลงทะเบียน ตรวจสอบผลกระทบต่อเกรดเฉลี่ยสะสม (GPA)
+              และจัดการรายวิชาที่ต้องการถอนได้อย่างแม่นยำและเป็นระบบ
             </p>
+
+            {/* Quick Action Pills */}
+            <div className="mt-6 flex flex-wrap items-center gap-2.5">
+              <button
+                onClick={handleLoadSamples}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-mju-gold hover:bg-amber-400 text-mju-deep font-semibold text-xs sm:text-[13px] shadow-md transition-all active:scale-95 cursor-pointer"
+              >
+                <svg
+                  className="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2.2}
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M13 10V3L4 14h7v7l9-11h-7z"
+                  />
+                </svg>
+                ทดลองโหลดรายวิชาตัวอย่าง
+              </button>
+              <button
+                onClick={() => setGuideOpen(true)}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/12 hover:bg-white/22 text-white border border-white/20 backdrop-blur-md font-medium text-xs sm:text-[13px] transition-all cursor-pointer"
+              >
+                <svg
+                  className="w-4 h-4 text-mju-gold"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
+                  />
+                </svg>
+                วิธีใช้งาน &amp; เกณฑ์เกรด
+              </button>
+            </div>
           </div>
         </section>
 
-        {/* ==================== MAIN DASHBOARD GRID ==================== */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        {/* ==================== BENTO DASHBOARD GRID ==================== */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* LEFT COLUMN (8 cols): ADD COURSE + ENROLLED LIST */}
-          <div className="lg:col-span-8 space-y-5">
+          <div className="lg:col-span-8 space-y-6">
             {/* 1. Add Course Form Card */}
             <section
               id="section-add-course"
-              className="bg-white rounded-[20px] shadow-soft border border-slate-100/90 p-5 sm:p-6"
+              className="bg-white rounded-[24px] shadow-bento border border-slate-200/70 p-6 sm:p-7 transition-shadow hover:shadow-bento-hover"
             >
-              <div className="flex items-center gap-3 mb-5">
-                <div className="w-9 h-9 rounded-xl bg-mju-dark text-white flex items-center justify-center shadow-sm">
+              <div className="flex items-center gap-3.5 mb-6">
+                <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-mju-green to-mju-dark text-white flex items-center justify-center shadow-glow-green">
                   <svg
                     className="w-5 h-5"
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth={2}
+                    strokeWidth={2.2}
                     viewBox="0 0 24 24"
                   >
-                    <rect
-                      x="3"
-                      y="3"
-                      width="18"
-                      height="18"
-                      rx="4"
-                      strokeWidth={1.8}
-                    />
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
-                      d="M12 8v8m4-4H8"
+                      d="M12 4v16m8-8H4"
                     />
                   </svg>
                 </div>
-                <h3 className="text-lg sm:text-[19px] font-bold text-mju-dark">
-                  เพิ่มรายวิชา
-                </h3>
+                <div>
+                  <h3 className="text-lg font-bold text-slate-900 leading-tight">
+                    เพิ่มรายวิชาลงทะเบียน
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    กรอกรายละเอียดรายวิชาเพื่อคำนวณหน่วยกิตและ GPA อัตโนมัติ
+                  </p>
+                </div>
               </div>
 
-              <form onSubmit={handleAddCourse} className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4">
+              <form onSubmit={handleAddCourse} className="space-y-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                   {/* Course Code */}
                   <div>
                     <label
                       htmlFor="course-code"
-                      className="flex items-center gap-2 text-[13.5px] font-semibold text-slate-800 mb-1.5"
+                      className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 mb-1.5"
                     >
-                      <svg
-                        className="w-4 h-4 text-mju-green"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth={2}
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
-                        />
-                      </svg>
-                      รหัสวิชา <span className="text-red-500">*</span>
+                      รหัสวิชา <span className="text-rose-500">*</span>
                     </label>
-                    <input
-                      type="text"
-                      id="course-code"
-                      required
-                      value={code}
-                      onChange={(e) => setCode(e.target.value)}
-                      placeholder="เช่น CS101, MATH201"
-                      className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300/90 bg-white text-sm text-slate-800 placeholder-slate-400 focus:border-mju-green focus:ring-2 focus:ring-mju-green/15 outline-none transition-all uppercase"
-                    />
+                    <div className="relative">
+                      <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                        <svg
+                          className="w-4 h-4"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth={2}
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"
+                          />
+                        </svg>
+                      </span>
+                      <input
+                        type="text"
+                        id="course-code"
+                        required
+                        value={code}
+                        onChange={(e) => setCode(e.target.value)}
+                        placeholder="เช่น CS101, MATH201"
+                        className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white focus:bg-white text-sm text-slate-800 placeholder-slate-400 focus:border-mju-green focus:ring-4 focus:ring-mju-green/10 outline-none transition-all uppercase"
+                      />
+                    </div>
                   </div>
 
                   {/* Course Name (TH) */}
                   <div>
                     <label
                       htmlFor="course-name-th"
-                      className="flex items-center gap-2 text-[13.5px] font-semibold text-slate-800 mb-1.5"
+                      className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 mb-1.5"
                     >
-                      <svg
-                        className="w-4 h-4 text-mju-green"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth={2}
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
-                        />
-                      </svg>
-                      ชื่อวิชา (ไทย) <span className="text-red-500">*</span>
+                      ชื่อวิชา (ภาษาไทย){" "}
+                      <span className="text-rose-500">*</span>
                     </label>
-                    <input
-                      type="text"
-                      id="course-name-th"
-                      required
-                      value={nameTH}
-                      onChange={(e) => setNameTH(e.target.value)}
-                      placeholder="เช่น การเขียนโปรแกรมคอมพิวเตอร์"
-                      className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300/90 bg-white text-sm text-slate-800 placeholder-slate-400 focus:border-mju-green focus:ring-2 focus:ring-mju-green/15 outline-none transition-all"
-                    />
+                    <div className="relative">
+                      <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                        <svg
+                          className="w-4 h-4"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth={2}
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
+                          />
+                        </svg>
+                      </span>
+                      <input
+                        type="text"
+                        id="course-name-th"
+                        required
+                        value={nameTH}
+                        onChange={(e) => setNameTH(e.target.value)}
+                        placeholder="เช่น การเขียนโปรแกรมคอมพิวเตอร์"
+                        className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white focus:bg-white text-sm text-slate-800 placeholder-slate-400 focus:border-mju-green focus:ring-4 focus:ring-mju-green/10 outline-none transition-all"
+                      />
+                    </div>
                   </div>
 
                   {/* Course Name (EN) */}
                   <div>
                     <label
                       htmlFor="course-name-en"
-                      className="flex items-center gap-2 text-[13.5px] font-semibold text-slate-800 mb-1.5"
+                      className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 mb-1.5"
                     >
-                      <svg
-                        className="w-4 h-4 text-mju-green"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth={2}
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"
-                        />
-                      </svg>
-                      ชื่อวิชา (อังกฤษ)
+                      ชื่อวิชา (ภาษาอังกฤษ){" "}
+                      <span className="text-slate-400 font-normal">
+                        (ไม่บังคับ)
+                      </span>
                     </label>
-                    <input
-                      type="text"
-                      id="course-name-en"
-                      value={nameEN}
-                      onChange={(e) => setNameEN(e.target.value)}
-                      placeholder="เช่น Computer Programming"
-                      className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300/90 bg-white text-sm text-slate-800 placeholder-slate-400 focus:border-mju-green focus:ring-2 focus:ring-mju-green/15 outline-none transition-all"
-                    />
-                  </div>
-
-                  {/* Credits */}
-                  <div>
-                    <label
-                      htmlFor="course-credits"
-                      className="flex items-center gap-2 text-[13.5px] font-semibold text-slate-800 mb-1.5"
-                    >
-                      <svg
-                        className="w-4 h-4 text-mju-green"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth={2}
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M12 3l9 4.5-9 4.5-9-4.5L12 3zm0 9l9 4.5-9 4.5-9-4.5L12 12z"
-                        />
-                      </svg>
-                      หน่วยกิต <span className="text-red-500">*</span>
-                    </label>
-                    <select
-                      id="course-credits"
-                      required
-                      value={credit}
-                      onChange={(e) => setCredit(e.target.value)}
-                      className="mju-select w-full px-3.5 py-2.5 rounded-lg border border-slate-300/90 bg-white text-sm text-slate-800 focus:border-mju-green focus:ring-2 focus:ring-mju-green/15 outline-none transition-all cursor-pointer"
-                    >
-                      <option value="" disabled>
-                        เลือกจำนวนหน่วยกิต
-                      </option>
-                      <option value="1">1 หน่วยกิต</option>
-                      <option value="2">2 หน่วยกิต</option>
-                      <option value="3">3 หน่วยกิต</option>
-                      <option value="4">4 หน่วยกิต</option>
-                    </select>
+                    <div className="relative">
+                      <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                        <svg
+                          className="w-4 h-4"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth={2}
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"
+                          />
+                        </svg>
+                      </span>
+                      <input
+                        type="text"
+                        id="course-name-en"
+                        value={nameEN}
+                        onChange={(e) => setNameEN(e.target.value)}
+                        placeholder="เช่น Computer Programming"
+                        className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white focus:bg-white text-sm text-slate-800 placeholder-slate-400 focus:border-mju-green focus:ring-4 focus:ring-mju-green/10 outline-none transition-all"
+                      />
+                    </div>
                   </div>
 
                   {/* Instructor */}
                   <div>
                     <label
                       htmlFor="course-instructor"
-                      className="flex items-center gap-2 text-[13.5px] font-semibold text-slate-800 mb-1.5"
+                      className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 mb-1.5"
                     >
-                      <svg
-                        className="w-4 h-4 text-mju-green"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth={2}
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                        />
-                      </svg>
-                      อาจารย์ผู้สอน <span className="text-red-500">*</span>
+                      อาจารย์ผู้สอน <span className="text-rose-500">*</span>
                     </label>
-                    <input
-                      type="text"
-                      id="course-instructor"
-                      required
-                      value={teacher}
-                      onChange={(e) => setTeacher(e.target.value)}
-                      placeholder="เช่น ผศ.ดร.สมชาย ใจดี"
-                      className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300/90 bg-white text-sm text-slate-800 placeholder-slate-400 focus:border-mju-green focus:ring-2 focus:ring-mju-green/15 outline-none transition-all"
-                    />
+                    <div className="relative">
+                      <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                        <svg
+                          className="w-4 h-4"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth={2}
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                          />
+                        </svg>
+                      </span>
+                      <input
+                        type="text"
+                        id="course-instructor"
+                        required
+                        value={teacher}
+                        onChange={(e) => setTeacher(e.target.value)}
+                        placeholder="เช่น ผศ.ดร.สมชาย ใจดี"
+                        className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white focus:bg-white text-sm text-slate-800 placeholder-slate-400 focus:border-mju-green focus:ring-4 focus:ring-mju-green/10 outline-none transition-all"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Interactive Credit Pills */}
+                  <div>
+                    <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 mb-1.5">
+                      จำนวนหน่วยกิต <span className="text-rose-500">*</span>
+                    </label>
+                    <div className="grid grid-cols-4 gap-2">
+                      {[1, 2, 3, 4].map((val) => {
+                        const selected = credit === val;
+                        return (
+                          <button
+                            key={val}
+                            type="button"
+                            onClick={() => setCredit(val)}
+                            className={`py-2.5 rounded-xl text-xs sm:text-sm transition-all cursor-pointer ${
+                              selected
+                                ? "border-2 border-mju-green bg-mju-light font-bold text-mju-dark shadow-sm"
+                                : "border border-slate-200 bg-slate-50/70 font-semibold text-slate-600 hover:border-mju-green/50 hover:bg-white"
+                            }`}
+                          >
+                            {val} นก.
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
 
                   {/* Grade */}
                   <div>
                     <label
                       htmlFor="course-grade"
-                      className="flex items-center gap-2 text-[13.5px] font-semibold text-slate-800 mb-1.5"
+                      className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 mb-1.5"
                     >
-                      <svg
-                        className="w-4 h-4 text-mju-green"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth={2}
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
-                        />
-                      </svg>
-                      เกรดที่ได้รับ
+                      เกรดที่ได้รับ / คาดว่าจะได้
                     </label>
                     <select
                       id="course-grade"
                       value={grade}
                       onChange={(e) => setGrade(e.target.value)}
-                      className="mju-select w-full px-3.5 py-2.5 rounded-lg border border-slate-300/90 bg-white text-sm text-slate-800 focus:border-mju-green focus:ring-2 focus:ring-mju-green/15 outline-none transition-all cursor-pointer"
+                      className="mju-select w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white focus:bg-white text-sm font-medium text-slate-800 focus:border-mju-green focus:ring-4 focus:ring-mju-green/10 outline-none transition-all cursor-pointer"
                     >
-                      {Object.keys(GRADE_POINTS).map((g) => (
-                        <option key={g} value={g}>
-                          {g}
-                        </option>
-                      ))}
+                      <option value="A">A (4.00 — ดีเยี่ยม)</option>
+                      <option value="B+">B+ (3.50 — ดีมาก)</option>
+                      <option value="B">B (3.00 — ดี)</option>
+                      <option value="C+">C+ (2.50 — ค่อนข้างดี)</option>
+                      <option value="C">C (2.00 — ปานกลาง)</option>
+                      <option value="D+">D+ (1.50 — อ่อน)</option>
+                      <option value="D">D (1.00 — อ่อนมาก)</option>
+                      <option value="F">F (0.00 — ตก)</option>
                     </select>
                   </div>
                 </div>
 
-                {/* Submit Button with MJU Gold Right Corner Accent */}
-                <div className="pt-1">
+                {/* Submit & Reset */}
+                <div className="pt-1 flex flex-col sm:flex-row items-center gap-3">
                   <button
                     type="submit"
-                    className="relative w-full overflow-hidden mju-btn-gradient text-white font-semibold py-3 px-6 rounded-xl shadow-sm hover:shadow-md active:scale-[0.99] transition-all flex items-center justify-center gap-2 group cursor-pointer"
+                    className="w-full sm:flex-1 mju-btn-modern text-white font-semibold py-3 px-6 rounded-xl shadow-glow-green hover:shadow-lg active:scale-[0.99] transition-all flex items-center justify-center gap-2.5 group cursor-pointer"
                   >
-                    <span className="w-5 h-5 rounded-full border-[1.8px] border-white/90 flex items-center justify-center group-hover:rotate-90 transition-transform duration-300">
+                    <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center group-hover:rotate-90 transition-transform duration-300">
                       <svg
-                        className="w-3 h-3"
+                        className="w-3.5 h-3.5"
                         fill="none"
                         stroke="currentColor"
-                        strokeWidth={2.8}
+                        strokeWidth={2.5}
                         viewBox="0 0 24 24"
                       >
                         <path
@@ -700,19 +722,16 @@ export default function App() {
                         />
                       </svg>
                     </span>
-                    <span className="text-[15px] tracking-wide">
-                      เพิ่มรายวิชา
+                    <span className="text-sm tracking-wide">
+                      เพิ่มรายวิชาเข้าสู่ระบบ
                     </span>
-                    <svg
-                      className="absolute right-0 top-0 h-full w-14 pointer-events-none"
-                      viewBox="0 0 60 52"
-                      preserveAspectRatio="none"
-                    >
-                      <path
-                        d="M60,8 C48,30 34,44 10,52 L60,52 Z"
-                        fill="#E5B22C"
-                      />
-                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleResetForm}
+                    className="w-full sm:w-auto px-5 py-3 rounded-xl text-sm font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-100 border border-slate-200/80 transition-colors cursor-pointer"
+                  >
+                    ล้างฟอร์ม
                   </button>
                 </div>
               </form>
@@ -721,82 +740,103 @@ export default function App() {
             {/* 2. Enrolled Courses List Card */}
             <section
               id="section-enrolled"
-              className="bg-white rounded-[20px] shadow-soft border border-slate-100/90 p-5 sm:p-6"
+              className="bg-white rounded-[24px] shadow-bento border border-slate-200/70 p-6 sm:p-7"
             >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                <div className="flex items-center gap-2.5">
-                  <svg
-                    className="w-5 h-5 text-mju-green"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={2}
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M12 3l9 4.5-9 4.5-9-4.5L12 3zm0 9l9 4.5-9 4.5-9-4.5L12 12z"
-                    />
-                  </svg>
-                  <h3 className="text-lg sm:text-[18px] font-bold text-mju-dark">
-                    รายวิชาที่ลงทะเบียน
-                  </h3>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-mju-light text-mju-green flex items-center justify-center">
+                    <svg
+                      className="w-5 h-5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
+                      />
+                    </svg>
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-bold text-slate-900 leading-tight">
+                      รายวิชาที่ลงทะเบียน
+                    </h3>
+                    <p className="text-xs font-medium text-slate-500">
+                      ทั้งหมด {courses.length} รายวิชา
+                    </p>
+                  </div>
                 </div>
 
-                <div className="flex items-center gap-3">
-                  {courses.length > 0 && (
-                    <div className="relative">
-                      <input
-                        type="text"
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        placeholder="ค้นหารหัส หรือชื่อวิชา..."
-                        className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-mju-green outline-none w-44 sm:w-52 transition-all"
+                {courses.length > 0 && (
+                  <div className="relative flex-1 sm:flex-initial">
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="ค้นหารหัส หรือชื่อวิชา..."
+                      className="pl-9 pr-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50/80 focus:bg-white focus:border-mju-green focus:ring-2 focus:ring-mju-green/10 outline-none w-full sm:w-56 transition-all"
+                    />
+                    <svg
+                      className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
                       />
-                      <svg
-                        className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth={2}
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                        />
-                      </svg>
-                    </div>
-                  )}
-                  <span className="text-sm font-semibold text-mju-dark">
-                    ทั้งหมด {courses.length} วิชา
-                  </span>
-                </div>
+                    </svg>
+                  </div>
+                )}
               </div>
 
               {courses.length === 0 ? (
-                <div className="rounded-xl bg-[#F4F5F6] py-7 px-6 flex items-center justify-center gap-4 text-left">
-                  <svg
-                    className="w-10 h-10 text-slate-400/80 flex-shrink-0"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={1.6}
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
-                    />
-                  </svg>
-                  <div className="leading-snug">
-                    <p className="text-[14px] font-medium text-slate-700">
-                      ยังไม่มีรายวิชาในระบบ
-                    </p>
-                    <p className="text-[14px] font-medium text-slate-600">
-                      กรุณาเพิ่มรายวิชาใหม่
-                    </p>
+                <div className="rounded-2xl border-2 border-dashed border-slate-200/80 bg-slate-50/50 py-10 px-6 flex flex-col items-center justify-center text-center">
+                  <div className="w-12 h-12 rounded-2xl bg-white shadow-sm border border-slate-100 flex items-center justify-center text-slate-400 mb-3">
+                    <svg
+                      className="w-6 h-6"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={1.8}
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
+                      />
+                    </svg>
                   </div>
+                  <p className="text-sm font-semibold text-slate-700">
+                    ยังไม่มีรายวิชาที่ลงทะเบียน
+                  </p>
+                  <p className="text-xs text-slate-500 mt-1 max-w-xs">
+                    กรอกข้อมูลรายวิชาด้านบน หรือกดปุ่มด้านล่างเพื่อทดลองดูตัวอย่างการคำนวณ GPA
+                  </p>
+                  <button
+                    onClick={handleLoadSamples}
+                    className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-mju-light text-mju-green border border-slate-200 hover:border-mju-green/40 shadow-sm transition-all cursor-pointer"
+                  >
+                    <svg
+                      className="w-3.5 h-3.5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M13 10V3L4 14h7v7l9-11h-7z"
+                      />
+                    </svg>
+                    โหลดวิชาตัวอย่าง 4 วิชา
+                  </button>
                 </div>
               ) : filteredCourses.length === 0 ? (
                 <div className="rounded-2xl bg-slate-50 py-8 text-center text-sm text-slate-400">
@@ -807,28 +847,35 @@ export default function App() {
                   {filteredCourses.map((c) => (
                     <div
                       key={c.id}
-                      className="animate-fade-in group rounded-2xl border border-slate-200/80 bg-slate-50/40 hover:bg-white hover:border-mju-green/40 hover:shadow-sm p-4 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                      className="animate-fade-in relative overflow-hidden group rounded-2xl border border-slate-200/80 bg-white hover:border-mju-green/40 hover:shadow-md p-4 pl-5 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                     >
+                      {/* Left Grade Indicator Strip */}
+                      <span
+                        className={`absolute left-0 top-3 bottom-3 w-1 rounded-r-full ${getGradeAccentBar(
+                          c.grade
+                        )}`}
+                      />
+
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2 mb-1">
-                          <span className="px-2.5 py-0.5 rounded-lg bg-mju-green text-white text-xs font-bold tracking-wide">
+                          <span className="px-2.5 py-0.5 rounded-lg bg-mju-dark text-white text-[11px] font-bold tracking-wide">
                             {c.code}
                           </span>
-                          <span className="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600 text-xs font-medium">
+                          <span className="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-semibold">
                             {c.credit} หน่วยกิต
                           </span>
                         </div>
-                        <h4 className="font-bold text-slate-800 text-sm sm:text-base truncate">
+                        <h4 className="font-bold text-slate-900 text-sm sm:text-[15px] truncate">
                           {c.nameTH}
                         </h4>
                         {c.nameEN && (
-                          <p className="text-xs text-slate-500 truncate">
+                          <p className="text-xs text-slate-400 truncate">
                             {c.nameEN}
                           </p>
                         )}
-                        <p className="text-xs text-slate-500 mt-1 flex items-center gap-1">
+                        <p className="text-xs text-slate-500 mt-1.5 flex items-center gap-1.5">
                           <svg
-                            className="w-3.5 h-3.5 text-slate-400"
+                            className="w-3.5 h-3.5 text-slate-400 flex-shrink-0"
                             fill="none"
                             stroke="currentColor"
                             strokeWidth={2}
@@ -840,13 +887,15 @@ export default function App() {
                               d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
                             />
                           </svg>
-                          {c.teacher}
+                          <span className="truncate">{c.teacher}</span>
                         </p>
                       </div>
 
-                      <div className="flex items-center justify-between sm:justify-end gap-2.5 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+                      <div className="flex items-center justify-between sm:justify-end gap-2.5 pt-3 sm:pt-0 border-t sm:border-t-0 border-slate-100">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-xs text-slate-400">เกรด:</span>
+                          <span className="text-[11px] font-medium text-slate-400">
+                            เกรด
+                          </span>
                           <select
                             value={c.grade}
                             onChange={(e) => {
@@ -856,7 +905,7 @@ export default function App() {
                                 "success"
                               );
                             }}
-                            className={`mju-select text-xs font-bold px-2.5 py-1.5 pr-7 rounded-xl border cursor-pointer outline-none transition-all ${getGradeBadgeStyle(
+                            className={`mju-select text-xs font-bold px-3 py-1.5 pr-7 rounded-xl border cursor-pointer outline-none transition-all ${getGradeBadgeStyle(
                               c.grade
                             )}`}
                           >
@@ -870,7 +919,7 @@ export default function App() {
 
                         <button
                           onClick={() => setPendingDrop(c)}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-600 hover:text-white transition-all active:scale-95 cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-600 hover:text-white transition-all active:scale-95 cursor-pointer"
                         >
                           <svg
                             className="w-3.5 h-3.5"
@@ -895,222 +944,177 @@ export default function App() {
             </section>
           </div>
 
-          {/* RIGHT COLUMN (4 cols): GPA SUMMARY + DROPPED LIST */}
-          <div className="lg:col-span-4 space-y-5">
-            {/* 1. Academic Summary (GPA) Card */}
-            <section className="bg-white rounded-[20px] shadow-soft border border-slate-100/90 overflow-hidden">
-              <div className="relative bg-gradient-to-r from-mju-dark to-mju-green px-5 py-3.5 flex items-center gap-2.5">
-                <svg
-                  className="w-6 h-6 text-white flex-shrink-0"
-                  fill="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3z" />
-                  <path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z" />
-                </svg>
-                <h3 className="text-[17px] font-bold text-white tracking-wide">
-                  สรุปผลการเรียน
-                </h3>
-                <svg
-                  className="absolute right-0 top-0 h-full w-16 pointer-events-none"
-                  viewBox="0 0 64 56"
-                  preserveAspectRatio="none"
-                >
-                  <path
-                    d="M64,0 C50,28 34,46 6,56 L64,56 Z"
-                    fill="#E5B22C"
-                  />
-                </svg>
+          {/* RIGHT COLUMN (4 cols): RADIAL GPA GAUGE + DROPPED LIST */}
+          <div className="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
+            {/* 1. Academic Summary (Circular GPA Gauge) */}
+            <section className="bg-white rounded-[24px] shadow-bento border border-slate-200/70 overflow-hidden">
+              <div className="px-6 pt-6 pb-2 flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-mju-green" />
+                  <h3 className="text-[15px] font-bold text-slate-900">
+                    สรุปผลการเรียน
+                  </h3>
+                </div>
+                <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">
+                  GPAX Scale 4.00
+                </span>
               </div>
 
-              <div className="px-6 pt-5 pb-6 text-center">
-                <p className="text-[14px] font-bold text-slate-800 mb-2">
-                  GPA (เฉลี่ยสะสม)
-                </p>
-
-                <div className="relative inline-flex items-center justify-center gap-2 px-7 py-2 rounded-full bg-[#FBF8EE]">
-                  {/* Left Golden Laurel Branch */}
-                  <svg
-                    className="w-8 h-12 text-[#DFA933] flex-shrink-0 -ml-2"
-                    viewBox="0 0 38 56"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M30 52 C16 45 9 30 12 12 C13 8 15 5 17 3"
+              <div className="px-6 pt-3 pb-6 flex flex-col items-center">
+                {/* Animated SVG Radial Progress Gauge */}
+                <div className="relative w-44 h-44 flex items-center justify-center">
+                  <svg className="w-full h-full -rotate-90" viewBox="0 0 160 160">
+                    <defs>
+                      <linearGradient
+                        id="gpaRingGrad"
+                        x1="0%"
+                        y1="0%"
+                        x2="100%"
+                        y2="100%"
+                      >
+                        <stop offset="0%" stopColor="#10B981" />
+                        <stop offset="55%" stopColor="#006837" />
+                        <stop offset="100%" stopColor="#E5B22C" />
+                      </linearGradient>
+                    </defs>
+                    <circle
+                      cx="80"
+                      cy="80"
+                      r="66"
                       fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
+                      stroke="#F1F5F9"
+                      strokeWidth="12"
+                    />
+                    <circle
+                      className="gpa-ring-progress"
+                      cx="80"
+                      cy="80"
+                      r="66"
+                      fill="none"
+                      stroke="url(#gpaRingGrad)"
+                      strokeWidth="12"
                       strokeLinecap="round"
-                    />
-                    <ellipse
-                      cx="13.5"
-                      cy="9"
-                      rx="2.6"
-                      ry="5.5"
-                      transform="rotate(-28 13.5 9)"
-                    />
-                    <ellipse
-                      cx="8.5"
-                      cy="18"
-                      rx="2.6"
-                      ry="5.5"
-                      transform="rotate(-18 8.5 18)"
-                    />
-                    <ellipse
-                      cx="8"
-                      cy="28"
-                      rx="2.6"
-                      ry="5.5"
-                      transform="rotate(4 8 28)"
-                    />
-                    <ellipse
-                      cx="11.5"
-                      cy="38"
-                      rx="2.6"
-                      ry="5.5"
-                      transform="rotate(24 11.5 38)"
-                    />
-                    <ellipse
-                      cx="19"
-                      cy="46"
-                      rx="2.6"
-                      ry="5.5"
-                      transform="rotate(45 19 46)"
+                      strokeDasharray={RING_CIRCUMFERENCE}
+                      strokeDashoffset={ringOffset}
                     />
                   </svg>
 
-                  <span className="text-[46px] leading-none font-extrabold text-mju-dark tracking-tight tabular-nums px-1">
-                    {currentGpa.toFixed(2)}
-                  </span>
-
-                  {/* Right Golden Laurel Branch */}
-                  <svg
-                    className="w-8 h-12 text-[#DFA933] flex-shrink-0 -mr-2 -scale-x-100"
-                    viewBox="0 0 38 56"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M30 52 C16 45 9 30 12 12 C13 8 15 5 17 3"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                      strokeLinecap="round"
-                    />
-                    <ellipse
-                      cx="13.5"
-                      cy="9"
-                      rx="2.6"
-                      ry="5.5"
-                      transform="rotate(-28 13.5 9)"
-                    />
-                    <ellipse
-                      cx="8.5"
-                      cy="18"
-                      rx="2.6"
-                      ry="5.5"
-                      transform="rotate(-18 8.5 18)"
-                    />
-                    <ellipse
-                      cx="8"
-                      cy="28"
-                      rx="2.6"
-                      ry="5.5"
-                      transform="rotate(4 8 28)"
-                    />
-                    <ellipse
-                      cx="11.5"
-                      cy="38"
-                      rx="2.6"
-                      ry="5.5"
-                      transform="rotate(24 11.5 38)"
-                    />
-                    <ellipse
-                      cx="19"
-                      cy="46"
-                      rx="2.6"
-                      ry="5.5"
-                      transform="rotate(45 19 46)"
-                    />
-                  </svg>
-                </div>
-
-                {courses.length > 0 && (
-                  <div className="mt-2.5">
-                    <span
-                      className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full ${
-                        currentGpa >= 3.5
-                          ? "bg-emerald-100 text-mju-dark"
-                          : currentGpa >= 3.0
-                          ? "bg-mju-light text-mju-green"
-                          : currentGpa >= 2.0
-                          ? "bg-amber-100 text-amber-800"
-                          : "bg-red-100 text-red-700"
-                      }`}
-                    >
-                      {currentGpa >= 3.5
-                        ? "★ ผลการเรียนดีเยี่ยม (เกียรตินิยม)"
-                        : currentGpa >= 3.0
-                        ? "ผลการเรียนระดับดี"
-                        : currentGpa >= 2.0
-                        ? "สถานะปกติ (ผ่านเกณฑ์)"
-                        : "ควรระวัง (ต่ำกว่าเกณฑ์ 2.00)"}
+                  <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                    <span className="text-[11px] font-semibold uppercase tracking-widest text-slate-400">
+                      GPA เฉลี่ย
+                    </span>
+                    <span className="text-[42px] leading-none font-extrabold text-slate-900 tracking-tight tabular-nums mt-1">
+                      {currentGpa.toFixed(2)}
+                    </span>
+                    <span className="text-[11px] font-medium text-slate-400 mt-1">
+                      จาก 4.00
                     </span>
                   </div>
-                )}
+                </div>
 
-                <div className="mt-6 grid grid-cols-2 gap-2">
-                  <div className="flex items-start justify-center gap-2.5">
-                    <svg
-                      className="w-5 h-5 text-mju-green mt-0.5 flex-shrink-0"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth={1.9}
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
-                      />
-                    </svg>
-                    <div className="text-left leading-snug">
-                      <p className="text-[12.5px] font-medium text-slate-600">
-                        จำนวนรายวิชา
-                      </p>
-                      <p className="text-[18px] font-extrabold text-slate-900">
-                        {courses.length}{" "}
-                        <span className="text-[13px] font-bold text-slate-800">
-                          วิชา
-                        </span>
-                      </p>
+                {/* Academic Standing Pill */}
+                <div className="mt-2">
+                  <span
+                    className={`inline-flex items-center gap-1.5 text-xs px-3 py-1 rounded-full ${
+                      courses.length === 0
+                        ? "bg-slate-100 text-slate-500 font-medium"
+                        : currentGpa >= 3.5
+                        ? "bg-emerald-100 text-mju-dark font-semibold"
+                        : currentGpa >= 3.0
+                        ? "bg-mju-light text-mju-green font-semibold"
+                        : currentGpa >= 2.0
+                        ? "bg-amber-100 text-amber-800 font-semibold"
+                        : "bg-rose-100 text-rose-700 font-semibold"
+                    }`}
+                  >
+                    {courses.length === 0
+                      ? "ยังไม่มีข้อมูลผลการเรียน"
+                      : currentGpa >= 3.5
+                      ? "★ ผลการเรียนดีเยี่ยม (เกียรตินิยม)"
+                      : currentGpa >= 3.0
+                      ? "ผลการเรียนระดับดี"
+                      : currentGpa >= 2.0
+                      ? "สถานะปกติ (ผ่านเกณฑ์)"
+                      : "ควรระวัง (ต่ำกว่าเกณฑ์ 2.00)"}
+                  </span>
+                </div>
+
+                {/* Mini Bento Stats Grid */}
+                <div className="w-full mt-5 grid grid-cols-2 gap-3">
+                  <div className="rounded-2xl bg-slate-50/90 border border-slate-100 p-3.5 flex flex-col">
+                    <div className="flex items-center justify-between mb-1.5">
+                      <span className="text-[11px] font-medium text-slate-500">
+                        ลงทะเบียน
+                      </span>
+                      <span className="w-6 h-6 rounded-lg bg-mju-light text-mju-green flex items-center justify-center">
+                        <svg
+                          className="w-3.5 h-3.5"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth={2}
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
+                          />
+                        </svg>
+                      </span>
                     </div>
+                    <p className="text-xl font-extrabold text-slate-900 tabular-nums">
+                      {courses.length}{" "}
+                      <span className="text-xs font-semibold text-slate-500">
+                        วิชา
+                      </span>
+                    </p>
                   </div>
 
-                  <div className="flex items-start justify-center gap-2.5">
-                    <svg
-                      className="w-5 h-5 text-mju-green mt-0.5 flex-shrink-0"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth={1.9}
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M12 3l9 4.5-9 4.5-9-4.5L12 3zm0 9l9 4.5-9 4.5-9-4.5L12 12z"
-                      />
-                    </svg>
-                    <div className="text-left leading-snug">
-                      <p className="text-[12.5px] font-medium text-slate-600">
+                  <div className="rounded-2xl bg-slate-50/90 border border-slate-100 p-3.5 flex flex-col">
+                    <div className="flex items-center justify-between mb-1.5">
+                      <span className="text-[11px] font-medium text-slate-500">
                         หน่วยกิตรวม
-                      </p>
-                      <p className="text-[18px] font-extrabold text-slate-900">
-                        {totalCredits}{" "}
-                        <span className="text-[13px] font-bold text-slate-800">
-                          หน่วยกิต
-                        </span>
-                      </p>
+                      </span>
+                      <span className="w-6 h-6 rounded-lg bg-amber-50 text-mju-goldDark flex items-center justify-center">
+                        <svg
+                          className="w-3.5 h-3.5"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth={2}
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
+                          />
+                        </svg>
+                      </span>
                     </div>
+                    <p className="text-xl font-extrabold text-slate-900 tabular-nums">
+                      {totalCredits}{" "}
+                      <span className="text-xs font-semibold text-slate-500">
+                        หน่วยกิต
+                      </span>
+                    </p>
+                  </div>
+                </div>
+
+                {/* Credit Load Progress Bar */}
+                <div className="w-full mt-4 pt-4 border-t border-slate-100">
+                  <div className="flex items-center justify-between text-[11px] font-medium mb-1.5">
+                    <span className="text-slate-500">
+                      ภาระหน่วยกิตต่อภาคเรียน
+                    </span>
+                    <span className="font-semibold text-slate-700 tabular-nums">
+                      {totalCredits} / 22 หน่วยกิต
+                    </span>
+                  </div>
+                  <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-mju-green to-mju-gold transition-all duration-500"
+                      style={{ width: `${creditPercent}%` }}
+                    />
                   </div>
                 </div>
               </div>
@@ -1119,28 +1123,30 @@ export default function App() {
             {/* 2. Dropped Courses Card */}
             <section
               id="section-dropped"
-              className="bg-white rounded-[20px] shadow-soft border border-slate-100/90 overflow-hidden"
+              className="bg-white rounded-[24px] shadow-bento border border-slate-200/70 overflow-hidden"
             >
-              <div className="bg-[#FCFBF4] border-b border-amber-100/70 px-5 py-3.5 flex items-center justify-between">
+              <div className="px-6 py-4 bg-gradient-to-r from-amber-50/80 to-white border-b border-amber-100/80 flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <svg
-                    className="w-5 h-5 text-mju-gold"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={2.2}
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"
-                    />
-                  </svg>
-                  <h3 className="text-[17px] font-bold text-mju-dark">
-                    รายวิชาที่ถอนแล้ว
+                  <div className="w-8 h-8 rounded-xl bg-amber-100/90 text-amber-700 flex items-center justify-center">
+                    <svg
+                      className="w-4 h-4"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2.2}
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"
+                      />
+                    </svg>
+                  </div>
+                  <h3 className="text-[15px] font-bold text-slate-900">
+                    รายวิชาที่ถอนแล้ว (W)
                   </h3>
                 </div>
-                <span className="text-sm font-semibold text-mju-dark">
+                <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
                   {droppedCourses.length} วิชา
                 </span>
               </div>
@@ -1148,40 +1154,45 @@ export default function App() {
               <div className="p-5 space-y-3">
                 {droppedCourses.length === 0 ? (
                   <div className="py-8 flex flex-col items-center justify-center text-center">
-                    <svg
-                      className="w-12 h-12 text-slate-400/80 mb-2.5"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth={1.7}
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M9 12h4m-4 4h2m4 4H7a2 2 0 01-2-2V6a2 2 0 012-2h6l5 5v3"
-                      />
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M15.5 15.5l4 4m0-4l-4 4"
-                      />
-                    </svg>
-                    <p className="text-[14px] font-medium text-slate-700">
+                    <div className="w-11 h-11 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-300 mb-2.5">
+                      <svg
+                        className="w-6 h-6"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={1.8}
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M9 12h4m-4 4h2m4 4H7a2 2 0 01-2-2V6a2 2 0 012-2h6l5 5v3"
+                        />
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M15.5 15.5l4 4m0-4l-4 4"
+                        />
+                      </svg>
+                    </div>
+                    <p className="text-xs font-semibold text-slate-600">
                       ยังไม่มีรายวิชาที่ถอน
+                    </p>
+                    <p className="text-[11px] text-slate-400 mt-0.5">
+                      รายวิชาที่คุณกดถอนจะแสดงที่นี่
                     </p>
                   </div>
                 ) : (
                   droppedCourses.map((c) => (
                     <div
                       key={c.id}
-                      className="animate-fade-in rounded-2xl border border-amber-100 bg-amber-50/40 p-3.5 space-y-2"
+                      className="animate-fade-in rounded-2xl border border-amber-200/60 bg-amber-50/35 p-3.5 space-y-2.5"
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
                           <span className="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[11px] font-bold">
                             {c.code}
                           </span>
-                          <span className="px-1.5 py-0.5 rounded-md bg-red-100 text-red-700 text-[10px] font-bold">
+                          <span className="px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700 text-[10px] font-bold">
                             W
                           </span>
                           <span className="text-[11px] text-slate-400">
@@ -1223,7 +1234,7 @@ export default function App() {
                               );
                             }}
                             title="ลบออกจากประวัติ"
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
                           >
                             <svg
                               className="w-3.5 h-3.5"
@@ -1250,21 +1261,20 @@ export default function App() {
         </div>
       </main>
 
-      {/* ==================== FOOTER ==================== */}
-      <footer className="relative mt-auto pt-4">
-        <div className="w-full h-7 overflow-hidden pointer-events-none">
-          <svg
-            viewBox="0 0 1440 40"
-            preserveAspectRatio="none"
-            className="w-full h-full"
-          >
-            <path d="M0,4 Q120,0 290,40 L0,40 Z" fill="#E5B22C" />
-            <path d="M1440,4 Q1320,0 1150,40 L1440,40 Z" fill="#E5B22C" />
-          </svg>
-        </div>
-        <div className="bg-[#004A26] text-emerald-50/95 py-3.5 px-4 text-center text-xs sm:text-[13px] font-normal">
-          © 2025 มหาวิทยาลัยแม่โจ้ (Maejo University) | ระบบจัดการถอนรายวิชา
-          (Course Drop System)
+      {/* ==================== MODERN MINIMAL FOOTER ==================== */}
+      <footer className="mt-auto border-t border-slate-200/80 bg-white/75 backdrop-blur-md">
+        <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-mju-gold/60 to-transparent" />
+        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-mju-green" />
+            <span className="font-medium text-slate-700">
+              มหาวิทยาลัยแม่โจ้ (Maejo University)
+            </span>
+          </div>
+          <p>
+            © 2026 ระบบจัดการถอนรายวิชา (Course Drop System) •
+            ข้อมูลถูกจัดเก็บในเบราว์เซอร์ของคุณ
+          </p>
         </div>
       </footer>
 
@@ -1272,14 +1282,14 @@ export default function App() {
       {pendingDrop && (
         <div
           onClick={() => setPendingDrop(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 animate-fade-in"
+            className="bg-white rounded-[26px] shadow-2xl border border-slate-100 max-w-md w-full p-6 animate-fade-in"
           >
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-11 h-11 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center flex-shrink-0">
+            <div className="flex items-center gap-3.5 mb-4">
+              <div className="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center flex-shrink-0 ring-1 ring-rose-100">
                 <svg
                   className="w-6 h-6"
                   fill="none"
@@ -1295,11 +1305,11 @@ export default function App() {
                 </svg>
               </div>
               <div>
-                <h4 className="text-lg font-bold text-slate-800">
+                <h4 className="text-base font-bold text-slate-900">
                   ยืนยันการถอนรายวิชา
                 </h4>
                 <p className="text-xs text-slate-500">
-                  รายวิชานี้จะถูกย้ายไปยังรายการที่ถอนแล้ว (W)
+                  รายวิชานี้จะถูกย้ายไปยังรายการที่ถอนแล้ว (W) และไม่นำมาคิด GPA
                 </p>
               </div>
             </div>
@@ -1313,7 +1323,7 @@ export default function App() {
                   {pendingDrop.credit} หน่วยกิต • เกรด {pendingDrop.grade}
                 </span>
               </div>
-              <p className="font-bold text-slate-800 mt-2">
+              <p className="font-bold text-slate-900 mt-2">
                 {pendingDrop.nameTH}
               </p>
               {pendingDrop.nameEN && (
@@ -1327,15 +1337,15 @@ export default function App() {
             <div className="mb-5">
               <label
                 htmlFor="drop-reason"
-                className="block text-xs font-semibold text-slate-600 mb-1.5"
+                className="block text-xs font-semibold text-slate-700 mb-1.5"
               >
-                เหตุผลการถอนรายวิชา (ไม่บังคับ)
+                เหตุผลการถอนรายวิชา
               </label>
               <select
                 id="drop-reason"
                 value={dropReason}
                 onChange={(e) => setDropReason(e.target.value)}
-                className="mju-select w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-700 focus:border-mju-green outline-none"
+                className="mju-select w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm text-slate-700 focus:bg-white focus:border-mju-green focus:ring-4 focus:ring-mju-green/10 outline-none"
               >
                 <option value="ภาระงาน/ตารางเรียนแน่นเกินไป">
                   ภาระงาน/ตารางเรียนแน่นเกินไป
@@ -1361,7 +1371,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleConfirmDrop}
-                className="px-5 py-2.5 rounded-xl text-sm font-semibold bg-red-600 hover:bg-red-700 text-white shadow-sm transition-colors cursor-pointer"
+                className="px-5 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition-colors cursor-pointer"
               >
                 ยืนยันการถอนวิชา
               </button>
@@ -1374,19 +1384,17 @@ export default function App() {
       {guideOpen && (
         <div
           onClick={() => setGuideOpen(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden animate-fade-in"
+            className="bg-white rounded-[26px] shadow-2xl border border-slate-100 max-w-lg w-full overflow-hidden animate-fade-in"
           >
-            <div className="bg-gradient-to-r from-mju-dark to-mju-green px-6 py-4 flex items-center justify-between text-white">
-              <h4 className="text-base font-bold">
-                คู่มือการใช้งานระบบจัดการถอนรายวิชา
-              </h4>
+            <div className="bg-gradient-to-r from-mju-deep via-mju-dark to-mju-green px-6 py-4 flex items-center justify-between text-white">
+              <h4 className="text-base font-bold">คู่มือการใช้งานระบบ</h4>
               <button
                 onClick={() => setGuideOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-white/15 transition-colors cursor-pointer"
+                className="p-1.5 rounded-xl hover:bg-white/15 transition-colors cursor-pointer"
               >
                 <svg
                   className="w-5 h-5"
@@ -1404,61 +1412,60 @@ export default function App() {
               </button>
             </div>
             <div className="p-6 space-y-4 text-sm text-slate-600 max-h-[70vh] overflow-y-auto">
-              <div className="flex gap-3">
-                <span className="w-7 h-7 rounded-full bg-mju-light text-mju-green font-bold flex items-center justify-center flex-shrink-0">
+              <div className="flex gap-3.5">
+                <span className="w-7 h-7 rounded-xl bg-mju-light text-mju-green font-bold text-xs flex items-center justify-center flex-shrink-0">
                   1
                 </span>
                 <div>
-                  <p className="font-semibold text-slate-800">
+                  <p className="font-semibold text-slate-900">
                     เพิ่มรายวิชาที่ลงทะเบียน
                   </p>
-                  <p className="text-xs mt-0.5 leading-relaxed">
-                    กรอกรหัสวิชา ชื่อวิชา หน่วยกิต อาจารย์ผู้สอน
-                    และเกรดที่คาดว่าจะได้รับ จากนั้นกดปุ่ม{" "}
-                    <strong>เพิ่มรายวิชา</strong> ระบบจะคำนวณ GPA ให้ทันที
+                  <p className="text-xs mt-0.5 leading-relaxed text-slate-500">
+                    กรอกรหัสวิชา ชื่อวิชา อาจารย์ผู้สอน เลือกหน่วยกิตและเกรด
+                    จากนั้นกด <strong>เพิ่มรายวิชาเข้าสู่ระบบ</strong> วงแหวน
+                    GPA จะอัปเดตแบบเรียลไทม์
                   </p>
                 </div>
               </div>
-              <div className="flex gap-3">
-                <span className="w-7 h-7 rounded-full bg-mju-light text-mju-green font-bold flex items-center justify-center flex-shrink-0">
+              <div className="flex gap-3.5">
+                <span className="w-7 h-7 rounded-xl bg-mju-light text-mju-green font-bold text-xs flex items-center justify-center flex-shrink-0">
                   2
                 </span>
                 <div>
-                  <p className="font-semibold text-slate-800">
+                  <p className="font-semibold text-slate-900">
                     จำลองการถอนรายวิชา (Drop / W)
                   </p>
-                  <p className="text-xs mt-0.5 leading-relaxed">
-                    กดปุ่ม <strong>ถอนวิชา</strong> ในรายการที่ลงทะเบียน
-                    เพื่อดูผลกระทบต่อ GPA และหน่วยกิตรวม
-                    โดยรายวิชาที่ถอนจะไม่ถูกนำมาคิดเกรดเฉลี่ย
+                  <p className="text-xs mt-0.5 leading-relaxed text-slate-500">
+                    กดปุ่ม <strong>ถอนวิชา</strong>{" "}
+                    เพื่อย้ายรายวิชาออกจากการคำนวณ GPA
+                    และตรวจสอบว่าหน่วยกิตรวมยังคงอยู่ในเกณฑ์ที่เหมาะสม
                   </p>
                 </div>
               </div>
-              <div className="flex gap-3">
-                <span className="w-7 h-7 rounded-full bg-mju-light text-mju-green font-bold flex items-center justify-center flex-shrink-0">
+              <div className="flex gap-3.5">
+                <span className="w-7 h-7 rounded-xl bg-mju-light text-mju-green font-bold text-xs flex items-center justify-center flex-shrink-0">
                   3
                 </span>
                 <div>
-                  <p className="font-semibold text-slate-800">
-                    กู้คืนรายวิชาได้ตลอดเวลา
+                  <p className="font-semibold text-slate-900">
+                    กู้คืนรายวิชาได้ทันที
                   </p>
-                  <p className="text-xs mt-0.5 leading-relaxed">
-                    หากเปลี่ยนใจ สามารถกดปุ่ม <strong>กู้คืน</strong> ในกล่อง
-                    "รายวิชาที่ถอนแล้ว"
-                    เพื่อนำรายวิชากลับเข้าสู่การคำนวณได้ทันที
+                  <p className="text-xs mt-0.5 leading-relaxed text-slate-500">
+                    หากต้องการนำรายวิชากลับมาคำนวณอีกครั้ง สามารถกดปุ่ม{" "}
+                    <strong>กู้คืน</strong> ในกล่องรายวิชาที่ถอนแล้วได้ตลอดเวลา
                   </p>
                 </div>
               </div>
 
               <div className="mt-2 p-4 rounded-2xl bg-slate-50 border border-slate-100">
-                <p className="text-xs font-bold text-mju-dark mb-2.5">
+                <p className="text-xs font-bold text-slate-800 mb-2.5">
                   เกณฑ์ค่าระดับคะแนน (Grade Points)
                 </p>
                 <div className="grid grid-cols-4 gap-2 text-center text-xs">
                   {Object.entries(GRADE_POINTS).map(([g, pts]) => (
                     <div
                       key={g}
-                      className="bg-white p-1.5 rounded-lg border border-slate-100"
+                      className="bg-white py-2 px-1 rounded-xl border border-slate-100 shadow-sm"
                     >
                       <span className="font-bold text-mju-green">{g}</span> ={" "}
                       {pts.toFixed(1)}
@@ -1467,7 +1474,7 @@ export default function App() {
                 </div>
               </div>
             </div>
-            <div className="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-3">
+            <div className="px-6 py-4 bg-slate-50/80 border-t border-slate-100 flex items-center justify-between gap-3">
               <button
                 onClick={() => {
                   handleLoadSamples();
@@ -1479,7 +1486,7 @@ export default function App() {
               </button>
               <button
                 onClick={() => setGuideOpen(false)}
-                className="px-5 py-2 rounded-xl text-sm font-semibold bg-mju-green text-white hover:bg-mju-dark transition-colors cursor-pointer"
+                className="px-5 py-2 rounded-xl text-sm font-semibold mju-btn-modern text-white transition-all cursor-pointer"
               >
                 เข้าใจแล้ว
               </button>
@@ -1493,17 +1500,17 @@ export default function App() {
         {toasts.map((t) => (
           <div
             key={t.id}
-            className={`pointer-events-auto animate-fade-in flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-lg border text-xs sm:text-sm font-medium ${
+            className={`pointer-events-auto animate-fade-in flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-medium backdrop-blur-md ${
               t.type === "success"
-                ? "bg-mju-dark text-white border-mju-gold/40"
+                ? "bg-mju-deep text-white border-emerald-500/30"
                 : t.type === "warning"
                 ? "bg-amber-600 text-white border-amber-400/40"
                 : t.type === "error"
-                ? "bg-red-600 text-white border-red-400/40"
+                ? "bg-rose-600 text-white border-rose-400/40"
                 : "bg-slate-800 text-white border-slate-600"
             }`}
           >
-            <span className="w-2 h-2 rounded-full bg-current opacity-80" />
+            <span className="w-2 h-2 rounded-full bg-current opacity-85" />
             <span>{t.message}</span>
           </div>
         ))}
