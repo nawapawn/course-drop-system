@@ -78,6 +78,8 @@ export default function App() {
     "home"
   );
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [formCollapsed, setFormCollapsed] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [guideOpen, setGuideOpen] = useState(false);
   const [pendingDrop, setPendingDrop] = useState<Course | null>(null);
@@ -161,16 +163,23 @@ export default function App() {
   const switchTab = (tab: "home" | "enrolled" | "dropped") => {
     setActiveTab(tab);
     setMobileMenuOpen(false);
+    const isMobile = window.innerWidth < 1024;
     if (tab === "home") {
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else if (tab === "enrolled") {
-      document
-        .getElementById("section-enrolled")
-        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (isMobile) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        document
+          .getElementById("section-enrolled")
+          ?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
     } else if (tab === "dropped") {
-      document
-        .getElementById("section-dropped")
-        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+      setTimeout(() => {
+        document
+          .getElementById("section-dropped")
+          ?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 60);
     }
   };
 
@@ -339,26 +348,57 @@ export default function App() {
               </button>
             </div>
 
-            {/* Mobile Menu Button */}
-            <button
-              onClick={() => setMobileMenuOpen((v) => !v)}
-              className="lg:hidden p-2.5 rounded-xl text-slate-600 hover:bg-slate-100 focus:outline-none transition-colors"
-              aria-label="เปิดเมนู"
-            >
-              <svg
-                className="w-6 h-6"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2}
-                viewBox="0 0 24 24"
+            {/* Mobile Notification & Menu Buttons */}
+            <div className="flex lg:hidden items-center gap-1">
+              <button
+                onClick={() =>
+                  showToast(
+                    courses.length > 0
+                      ? `ลงทะเบียน ${courses.length} วิชา • GPA ${currentGpa.toFixed(2)}`
+                      : "ยังไม่มีรายวิชาที่ลงทะเบียนในขณะนี้",
+                    "info"
+                  )
+                }
+                className="relative w-11 h-11 rounded-xl text-slate-600 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer"
+                aria-label="การแจ้งเตือน"
               >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M4 6h16M4 12h16M4 18h16"
-                />
-              </svg>
-            </button>
+                <svg
+                  className="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
+                  />
+                </svg>
+                {courses.length > 0 && (
+                  <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-mju-green ring-2 ring-white" />
+                )}
+              </button>
+              <button
+                onClick={() => setMobileMenuOpen((v) => !v)}
+                className="w-11 h-11 rounded-xl text-slate-600 hover:bg-slate-100 flex items-center justify-center focus:outline-none transition-colors cursor-pointer"
+                aria-label="เปิดเมนู"
+              >
+                <svg
+                  className="w-6 h-6"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M4 6h16M4 12h16M4 18h16"
+                  />
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -398,8 +438,12 @@ export default function App() {
 
       {/* ==================== MAIN CONTAINER ==================== */}
       <main className="flex-1 w-full max-w-[1240px] mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-4 sm:space-y-6">
-        {/* ==================== CINEMATIC PHOTO HERO BANNER ==================== */}
-        <section className="relative rounded-[22px] sm:rounded-[28px] overflow-hidden shadow-hero bg-mju-deep border border-white/15 min-h-[195px] sm:min-h-[250px] flex items-center">
+        {/* ==================== CINEMATIC PHOTO HERO BANNER (Screen 1 on mobile, always on desktop) ==================== */}
+        <section
+          className={`${
+            activeTab === "home" ? "flex" : "hidden lg:flex"
+          } relative rounded-[22px] sm:rounded-[28px] overflow-hidden shadow-hero bg-mju-deep border border-white/15 min-h-[210px] sm:min-h-[250px] items-center`}
+        >
           {/* Full-Bleed Photorealistic Maejo Campus Photo */}
           <img
             src="/maejo-campus.jpg"
@@ -485,53 +529,53 @@ export default function App() {
           </div>
         </section>
 
-        {/* ==================== MOBILE QUICK GPA SUMMARY STRIP ==================== */}
-        <section className="lg:hidden grid grid-cols-3 gap-2.5">
-          <div className="bg-white rounded-2xl shadow-bento border border-slate-200/70 p-3 flex flex-col items-center justify-center text-center">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-              GPA เฉลี่ย
-            </span>
-            <span className="text-xl font-extrabold text-mju-dark tabular-nums mt-0.5">
-              {currentGpa.toFixed(2)}
-            </span>
-          </div>
-          <div className="bg-white rounded-2xl shadow-bento border border-slate-200/70 p-3 flex flex-col items-center justify-center text-center">
-            <span className="text-[10px] font-semibold text-slate-400">
-              ลงทะเบียน
-            </span>
-            <span className="text-xl font-extrabold text-slate-900 tabular-nums mt-0.5">
-              {courses.length}{" "}
-              <span className="text-[11px] font-semibold text-slate-500">
-                วิชา
-              </span>
-            </span>
-          </div>
-          <div className="bg-white rounded-2xl shadow-bento border border-slate-200/70 p-3 flex flex-col items-center justify-center text-center">
-            <span className="text-[10px] font-semibold text-slate-400">
-              หน่วยกิต
-            </span>
-            <span className="text-xl font-extrabold text-slate-900 tabular-nums mt-0.5">
-              {totalCredits}
-              <span className="text-[11px] font-semibold text-slate-400">
-                /22
-              </span>
-            </span>
-          </div>
-        </section>
-
-        {/* ==================== BENTO DASHBOARD GRID ==================== */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* LEFT COLUMN (8 cols): ADD COURSE + ENROLLED LIST */}
-          <div className="lg:col-span-8 space-y-6">
-            {/* 1. Add Course Form Card */}
+        {/* ==================== BENTO DASHBOARD GRID (2-Screen on mobile, 12-Col Bento on desktop) ==================== */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+          {/* LEFT COLUMN (8 cols on desktop): ADD COURSE + ENROLLED LIST */}
+          <div className="lg:col-span-8 space-y-5 lg:space-y-6 order-2 lg:order-1">
+            {/* 1. Add Course Form Card (Screen 1 on mobile, always on desktop) */}
             <section
               id="section-add-course"
-              className="bg-white rounded-[24px] shadow-bento border border-slate-200/70 p-6 sm:p-7 transition-shadow hover:shadow-bento-hover"
+              className={`${
+                activeTab === "home" ? "block" : "hidden lg:block"
+              } bg-white rounded-[24px] shadow-bento border border-slate-200/70 p-5 sm:p-7 transition-shadow hover:shadow-bento-hover`}
             >
-              <div className="flex items-center gap-3.5 mb-6">
-                <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-mju-green to-mju-dark text-white flex items-center justify-center shadow-glow-green">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-mju-green to-mju-dark text-white flex items-center justify-center shadow-glow-green flex-shrink-0">
+                    <svg
+                      className="w-5 h-5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2.2}
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M12 4v16m8-8H4"
+                      />
+                    </svg>
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-tight truncate">
+                      เพิ่มรายวิชาลงทะเบียน
+                    </h3>
+                    <p className="text-xs text-slate-500 mt-0.5 truncate">
+                      กรอกรายละเอียดรายวิชาเพื่อคำนวณหน่วยกิตและ GPA อัตโนมัติ
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setFormCollapsed((v) => !v)}
+                  aria-label={formCollapsed ? "ขยายฟอร์ม" : "ย่อฟอร์ม"}
+                  className="lg:hidden w-11 h-11 rounded-xl text-slate-500 hover:bg-slate-100 flex items-center justify-center flex-shrink-0 cursor-pointer"
+                >
                   <svg
-                    className="w-5 h-5"
+                    className={`w-5 h-5 transition-transform duration-200 ${
+                      formCollapsed ? "rotate-180" : ""
+                    }`}
                     fill="none"
                     stroke="currentColor"
                     strokeWidth={2.2}
@@ -540,21 +584,18 @@ export default function App() {
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
-                      d="M12 4v16m8-8H4"
+                      d="M5 15l7-7 7 7"
                     />
                   </svg>
-                </div>
-                <div>
-                  <h3 className="text-lg font-bold text-slate-900 leading-tight">
-                    เพิ่มรายวิชาลงทะเบียน
-                  </h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    กรอกรายละเอียดรายวิชาเพื่อคำนวณหน่วยกิตและ GPA อัตโนมัติ
-                  </p>
-                </div>
+                </button>
               </div>
 
-              <form onSubmit={handleAddCourse} className="space-y-5">
+              <form
+                onSubmit={handleAddCourse}
+                className={`${
+                  formCollapsed ? "hidden lg:block" : "block"
+                } mt-5 sm:mt-6 space-y-5`}
+              >
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                   {/* Course Code */}
                   <div>
@@ -778,14 +819,16 @@ export default function App() {
               </form>
             </section>
 
-            {/* 2. Enrolled Courses List Card */}
+            {/* 2. Enrolled Courses List Card (Screen 2 on mobile, always on desktop) */}
             <section
               id="section-enrolled"
-              className="bg-white rounded-[24px] shadow-bento border border-slate-200/70 p-6 sm:p-7"
+              className={`${
+                activeTab !== "home" ? "block" : "hidden lg:block"
+              } bg-white rounded-[24px] shadow-bento border border-slate-200/70 p-5 sm:p-7`}
             >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-mju-light text-mju-green flex items-center justify-center">
+              <div className="flex items-center justify-between gap-3 mb-4">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-xl bg-mju-light text-mju-green flex items-center justify-center flex-shrink-0">
                     <svg
                       className="w-5 h-5"
                       fill="none"
@@ -800,8 +843,8 @@ export default function App() {
                       />
                     </svg>
                   </div>
-                  <div>
-                    <h3 className="text-lg font-bold text-slate-900 leading-tight">
+                  <div className="min-w-0">
+                    <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-tight truncate">
                       รายวิชาที่ลงทะเบียน
                     </h3>
                     <p className="text-xs font-medium text-slate-500">
@@ -811,30 +854,77 @@ export default function App() {
                 </div>
 
                 {courses.length > 0 && (
-                  <div className="relative flex-1 sm:flex-initial">
-                    <input
-                      type="text"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="ค้นหารหัส หรือชื่อวิชา..."
-                      className="pl-9 pr-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50/80 focus:bg-white focus:border-mju-green focus:ring-2 focus:ring-mju-green/10 outline-none w-full sm:w-56 transition-all"
-                    />
-                    <svg
-                      className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth={2}
-                      viewBox="0 0 24 24"
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setMobileSearchOpen((v) => !v)}
+                      aria-label="ค้นหารายวิชา"
+                      className="sm:hidden w-11 h-11 rounded-full bg-slate-50 border border-slate-200/80 text-slate-600 flex items-center justify-center flex-shrink-0 cursor-pointer"
                     >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                      <svg
+                        className="w-4 h-4"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={2}
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                        />
+                      </svg>
+                    </button>
+                    <div className="hidden sm:block relative">
+                      <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder="ค้นหารหัส หรือชื่อวิชา..."
+                        className="pl-9 pr-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50/80 focus:bg-white focus:border-mju-green focus:ring-2 focus:ring-mju-green/10 outline-none w-56 transition-all"
                       />
-                    </svg>
-                  </div>
+                      <svg
+                        className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={2}
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                        />
+                      </svg>
+                    </div>
+                  </>
                 )}
               </div>
+
+              {courses.length > 0 && mobileSearchOpen && (
+                <div className="sm:hidden relative mb-4 animate-fade-in">
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="ค้นหารหัส ชื่อวิชา หรืออาจารย์..."
+                    className="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-mju-green outline-none"
+                  />
+                  <svg
+                    className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                    />
+                  </svg>
+                </div>
+              )}
 
               {courses.length === 0 ? (
                 <div className="rounded-2xl border-2 border-dashed border-slate-200/80 bg-slate-50/50 py-10 px-6 flex flex-col items-center justify-center text-center">
@@ -980,8 +1070,12 @@ export default function App() {
             </section>
           </div>
 
-          {/* RIGHT COLUMN (4 cols): RADIAL GPA GAUGE + DROPPED LIST */}
-          <div className="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
+          {/* RIGHT COLUMN (4 cols on desktop; Screen 2 top GPA + Dropped on mobile) */}
+          <div
+            className={`${
+              activeTab !== "home" ? "flex" : "hidden lg:flex"
+            } flex-col lg:col-span-4 gap-5 lg:gap-6 lg:sticky lg:top-24 order-1 lg:order-2`}
+          >
             {/* 1. Academic Summary (Circular GPA Gauge) */}
             <section className="bg-white rounded-[24px] shadow-bento border border-slate-200/70 overflow-hidden">
               <div className="px-6 pt-6 pb-2 flex items-center justify-between">
@@ -1519,25 +1613,29 @@ export default function App() {
       {/* ==================== MOBILE BOTTOM NAVIGATION BAR ==================== */}
       <nav
         aria-label="เมนูมือถือ"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/92 backdrop-blur-xl border-t border-slate-200/80 shadow-[0_-4px_20px_rgba(2,44,24,0.06)]"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-xl border-t border-slate-200/80 shadow-[0_-6px_24px_rgba(2,44,24,0.08)] pb-[env(safe-area-inset-bottom)]"
       >
-        <div className="grid grid-cols-4 h-[64px] px-1">
+        <div className="grid grid-cols-4 gap-1 px-2 py-1.5">
           <button
             onClick={() => switchTab("home")}
-            className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
-              activeTab === "home" ? "text-mju-green font-semibold" : "text-slate-500"
+            className={`min-h-[52px] rounded-2xl flex flex-col items-center justify-center gap-0.5 px-1 text-[10.5px] transition-all cursor-pointer ${
+              activeTab === "home"
+                ? "bg-mju-light text-mju-green font-semibold"
+                : "text-slate-500 font-medium hover:bg-slate-50"
             }`}
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
             </svg>
-            <span>หน้าหลัก</span>
+            <span className="truncate max-w-full">หน้าหลัก</span>
           </button>
 
           <button
             onClick={() => switchTab("enrolled")}
-            className={`relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
-              activeTab === "enrolled" ? "text-mju-green font-semibold" : "text-slate-500"
+            className={`min-h-[52px] rounded-2xl flex flex-col items-center justify-center gap-0.5 px-1 text-[10.5px] transition-all cursor-pointer ${
+              activeTab === "enrolled"
+                ? "bg-mju-light text-mju-green font-semibold"
+                : "text-slate-500 font-medium hover:bg-slate-50"
             }`}
           >
             <div className="relative">
@@ -1550,13 +1648,15 @@ export default function App() {
                 </span>
               )}
             </div>
-            <span>ลงทะเบียน</span>
+            <span className="truncate max-w-full">ลงทะเบียน</span>
           </button>
 
           <button
             onClick={() => switchTab("dropped")}
-            className={`relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
-              activeTab === "dropped" ? "text-mju-goldDark font-semibold" : "text-slate-500"
+            className={`min-h-[52px] rounded-2xl flex flex-col items-center justify-center gap-0.5 px-1 text-[10.5px] transition-all cursor-pointer ${
+              activeTab === "dropped"
+                ? "bg-amber-50 text-mju-goldDark font-semibold"
+                : "text-slate-500 font-medium hover:bg-slate-50"
             }`}
           >
             <div className="relative">
@@ -1569,17 +1669,17 @@ export default function App() {
                 </span>
               )}
             </div>
-            <span>ถอนแล้ว</span>
+            <span className="truncate max-w-full">ถอนแล้ว</span>
           </button>
 
           <button
             onClick={() => setGuideOpen(true)}
-            className="flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-slate-500 hover:text-mju-green transition-colors cursor-pointer"
+            className="min-h-[52px] rounded-2xl flex flex-col items-center justify-center gap-0.5 px-1 text-[10.5px] font-medium text-slate-500 hover:bg-slate-50 hover:text-mju-green transition-all cursor-pointer"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
-            <span>คู่มือ</span>
+            <span className="truncate max-w-full">คู่มือ</span>
           </button>
         </div>
       </nav>

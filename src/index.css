@@ -13,6 +13,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: hidden;
 }
 
 body {
@@ -24,6 +25,7 @@ body {
     radial-gradient(at 100% 100%, rgba(0, 104, 55, 0.06) 0px, transparent 50%);
   background-attachment: fixed;
   color: #1e293b;
+  overflow-x: hidden;
 }
 
 .shadow-bento {
