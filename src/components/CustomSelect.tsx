@@ -25,6 +25,7 @@ export default function CustomSelect({
   align = "left",
 }: CustomSelectProps) {
   const [open, setOpen] = useState(false);
+  const [openUp, setOpenUp] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
   const selected = options.find((o) => o.value === value) || options[0];
@@ -46,11 +47,26 @@ export default function CustomSelect({
     };
   }, []);
 
+  const handleToggle = () => {
+    if (!open && ref.current) {
+      const rect = ref.current.getBoundingClientRect();
+      const neededHeight = variant === "compact" ? 130 : 260;
+      const spaceBelow = window.innerHeight - rect.bottom;
+      setOpenUp(spaceBelow < neededHeight && rect.top > neededHeight);
+    }
+    setOpen((v) => !v);
+  };
+
   return (
-    <div ref={ref} className={`relative ${variant === "default" ? "w-full" : "inline-block"}`}>
+    <div
+      ref={ref}
+      className={`relative ${open ? "z-50" : "z-10"} ${
+        variant === "default" ? "w-full" : "inline-block"
+      }`}
+    >
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={handleToggle}
         aria-haspopup="listbox"
         aria-expanded={open}
         className={
@@ -95,61 +111,95 @@ export default function CustomSelect({
       {open && (
         <div
           role="listbox"
-          className={`absolute z-50 mt-1.5 rounded-2xl bg-white/95 backdrop-blur-xl border border-slate-200/80 shadow-xl p-1.5 animate-fade-in ${
-            variant === "compact" ? "min-w-[120px]" : "w-full min-w-[210px]"
-          } ${align === "right" ? "right-0" : "left-0"}`}
+          className={`absolute z-[100] rounded-2xl bg-white border border-slate-200/90 shadow-2xl animate-fade-in ${
+            openUp ? "bottom-full mb-2" : "top-full mt-2"
+          } ${align === "right" ? "right-0" : "left-0"} ${
+            variant === "compact"
+              ? "w-[212px] p-2"
+              : "w-full min-w-[220px] p-1.5"
+          }`}
         >
-          <div className="max-h-60 overflow-y-auto space-y-0.5">
-            {options.map((opt) => {
-              const isSelected = opt.value === value;
-              return (
-                <button
-                  key={opt.value}
-                  type="button"
-                  role="option"
-                  aria-selected={isSelected}
-                  onClick={() => {
-                    onChange(opt.value);
-                    setOpen(false);
-                  }}
-                  className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left text-xs sm:text-[13px] transition-all cursor-pointer ${
-                    isSelected
-                      ? "bg-mju-light text-mju-dark font-semibold"
-                      : "text-slate-700 hover:bg-slate-100/80 font-medium"
-                  }`}
-                >
-                  <span className="flex items-center gap-2 min-w-0">
-                    {opt.badgeClass && (
-                      <span
-                        className={`inline-flex items-center justify-center min-w-[28px] px-1.5 py-0.5 rounded-md text-[11px] font-bold border ${opt.badgeClass}`}
-                      >
-                        {opt.value}
+          {variant === "compact" ? (
+            <div className="grid grid-cols-4 gap-1.5">
+              {options.map((opt) => {
+                const isSelected = opt.value === value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    role="option"
+                    aria-selected={isSelected}
+                    onClick={() => {
+                      onChange(opt.value);
+                      setOpen(false);
+                    }}
+                    className={`flex flex-col items-center justify-center py-1.5 px-1 rounded-xl border text-center transition-all cursor-pointer ${
+                      isSelected
+                        ? "border-mju-green bg-mju-light text-mju-dark ring-2 ring-mju-green/20 font-bold"
+                        : "border-slate-100 bg-slate-50/70 hover:bg-white hover:border-mju-green/40 text-slate-700 font-semibold"
+                    }`}
+                  >
+                    <span className="text-xs leading-tight">{opt.value}</span>
+                    {opt.sublabel && (
+                      <span className="text-[10px] font-normal text-slate-400 mt-0.5">
+                        {opt.sublabel}
                       </span>
                     )}
-                    <span className="truncate">
-                      {variant === "compact" ? opt.sublabel || opt.value : opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="max-h-60 overflow-y-auto space-y-0.5">
+              {options.map((opt) => {
+                const isSelected = opt.value === value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    role="option"
+                    aria-selected={isSelected}
+                    onClick={() => {
+                      onChange(opt.value);
+                      setOpen(false);
+                    }}
+                    className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left text-xs sm:text-[13px] transition-all cursor-pointer ${
+                      isSelected
+                        ? "bg-mju-light text-mju-dark font-semibold"
+                        : "text-slate-700 hover:bg-slate-100/80 font-medium"
+                    }`}
+                  >
+                    <span className="flex items-center gap-2 min-w-0">
+                      {opt.badgeClass && (
+                        <span
+                          className={`inline-flex items-center justify-center min-w-[28px] px-1.5 py-0.5 rounded-md text-[11px] font-bold border ${opt.badgeClass}`}
+                        >
+                          {opt.value}
+                        </span>
+                      )}
+                      <span className="truncate">{opt.label}</span>
                     </span>
-                  </span>
 
-                  {isSelected && (
-                    <svg
-                      className="w-4 h-4 text-mju-green flex-shrink-0"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth={2.5}
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M5 13l4 4L19 7"
-                      />
-                    </svg>
-                  )}
-                </button>
-              );
-            })}
-          </div>
+                    {isSelected && (
+                      <svg
+                        className="w-4 h-4 text-mju-green flex-shrink-0"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={2.5}
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M5 13l4 4L19 7"
+                        />
+                      </svg>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
     </div>
